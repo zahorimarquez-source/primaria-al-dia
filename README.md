@@ -61,5 +61,5 @@ Android solo deja instalar una versión nueva encima de la anterior si las dos e
 
 ## Más preguntas y logros
 
-- `src/contenido/extras/`: preguntas adicionales por tema (hoy Español y Ciencias, 242 en total) que se suman al banco original.
+- `src/contenido/extras/`: preguntas adicionales por tema (Español, Ciencias, Sociales, Inglés y Vida Cotidiana: 602 en total) que se suman al banco original.
 - Insignias, racha y meta semanal con Chispa (`src/logros.ts`, pantalla "Mis logros"); el padre elige la meta (3 a 7 días) en ⚙️.
