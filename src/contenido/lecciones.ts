@@ -392,6 +392,68 @@ export const LECCIONES: Record<string, Leccion> = {
     ['Never share your password.', 'Online = conectado a internet. Device = dispositivo.', 'If something is wrong, tell an adult.'],
     'Con tu familia crea reglas para usar los dispositivos y escríbelas en inglés.',
   ),
+
+  /* ───────────── Vida Cotidiana ───────────── */
+  'v1-hogar': L(
+    'En una familia todos colaboran. Ayudar en casa te enseña a ser responsable y mantiene el hogar ordenado.',
+    ['Guarda tus juguetes y tu ropa después de usarlos.', 'Puedes ayudar poniendo la mesa o regando las plantas.', 'Lávate las manos antes de comer y bota la basura en su lugar.'],
+    'Elige una tarea de la casa que harás todos los días esta semana y marca cada día que la cumplas.',
+  ),
+  'v1-seguridad': L(
+    'Algunos objetos y situaciones de la casa son peligrosos. Debemos saber qué hacer y pedir ayuda a un adulto.',
+    ['No juegues con enchufes, fósforos ni medicinas.', 'Si hay fuego o humo, sal y avisa a un adulto. En emergencias llama al 911.', 'No abras la puerta a personas desconocidas.'],
+    'Con tu familia aprende de memoria el 911 y recorre la casa para encontrar posibles peligros.',
+  ),
+  'v2-dinero': L(
+    'El dinero de Costa Rica es el colón (₡). Hay monedas y billetes. Ahorrar es guardar una parte para después.',
+    ['Billetes: ₡1000, ₡2000, ₡5000, ₡10 000, ₡20 000 y ₡50 000.', 'Cinco monedas de ₡100 forman ₡500.', 'Guarda tus ahorros en una alcancía o con un adulto.'],
+    'Haz una alcancía y anota cuánto ahorras cada semana.',
+  ),
+  'v2-alimentos': L(
+    'Los alimentos se agrupan: frutas, verduras, cereales, lácteos y carnes o proteínas. Cada grupo aporta algo distinto al cuerpo.',
+    ['Frutas y verduras: vitaminas. Cereales: energía.', 'Lácteos: calcio para huesos y dientes.', 'El agua es la mejor bebida.'],
+    'Arma un plato con al menos tres grupos de alimentos y dime cuáles usaste.',
+  ),
+  'v3-reciclaje': L(
+    'Las tres R son reducir, reutilizar y reciclar. Nos ayudan a producir menos basura.',
+    ['Reducir: usar menos, como llevar bolsa de tela.', 'Reutilizar: darle otro uso, como un frasco para lápices.', 'Reciclar: separar plástico, papel, vidrio y metal para que se conviertan en cosas nuevas.'],
+    'Separa los residuos de tu casa durante una semana y cuenta cuántas cosas pudiste reutilizar.',
+  ),
+  'v3-cocina': L(
+    'Para preparar alimentos de forma segura hay que mantener la higiene y cuidar los peligros de la cocina.',
+    ['Lávate las manos y lava frutas y verduras.', 'Separa la carne cruda de los alimentos cocidos y guarda los que se dañan en la refrigeradora.', 'La estufa y los cuchillos solo los usa un adulto o un niño con supervisión.'],
+    'Prepara con un adulto una ensalada sencilla siguiendo los pasos de higiene.',
+  ),
+  'v4-consumo': L(
+    'Un consumidor responsable compra lo necesario, compara precios y revisa los productos.',
+    ['Revisa la fecha de vencimiento y la etiqueta nutricional.', 'Pide la factura: es el comprobante de tu compra.', 'Evita las compras por impulso y haz una lista antes de comprar.'],
+    'En el supermercado compara el precio de dos productos y elige el que rinde más.',
+  ),
+  'v4-auxilios': L(
+    'Los primeros auxilios son la ayuda inmediata ante una lesión, mientras llega un adulto o un médico.',
+    ['Cortada: lava con agua y jabón y cubre con gasa limpia.', 'Quemadura leve: agua fría sobre la zona.', 'En emergencias graves o desmayos llama al 911.'],
+    'Con un adulto revisa el botiquín de tu casa y anota qué le falta.',
+  ),
+  'v5-presupuesto': L(
+    'Un presupuesto es un plan de cuánto dinero entra (ingresos) y cuánto se gasta. Así podemos ahorrar.',
+    ['Ingresos − gastos = lo que se puede ahorrar.', 'Las necesidades van primero; los deseos después.', 'Ahorrar da seguridad para metas e imprevistos.'],
+    'Haz tu presupuesto de una semana con tu mesada o dinero que recibas.',
+  ),
+  'v5-nutricion': L(
+    'Una alimentación balanceada incluye todos los grupos de alimentos en cantidades adecuadas.',
+    ['Mitad del plato: frutas y verduras.', 'Proteínas (huevo, frijoles, pollo) y cereales completan el plato.', 'Reduce el azúcar, la sal y las frituras.'],
+    'Planea tu merienda de la semana usando solo opciones saludables.',
+  ),
+  'v6-emprender': L(
+    'Emprender es convertir una idea en un proyecto o negocio. Hay que calcular costos, precio y ganancia.',
+    ['Ganancia = ingresos − costos.', 'Planea qué vendes, a quién y a qué precio.', 'Un buen emprendimiento cuida a las personas y al ambiente.'],
+    'Inventa un pequeño negocio (por ejemplo, limonada) y calcula su ganancia.',
+  ),
+  'v6-riesgo': L(
+    'Prevenir riesgos es prepararse antes de una emergencia (sismo, inundación, tormenta) para proteger a la familia.',
+    ['Ten un plan familiar y un punto de encuentro.', 'Prepara una mochila con agua, linterna y botiquín.', 'En emergencias llama al 911 y sigue las indicaciones de las autoridades.'],
+    'Con tu familia practiquen un simulacro de sismo en casa.',
+  ),
 };
 
 export const leccionDe = (id: string): Leccion | undefined => LECCIONES[id];

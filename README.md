@@ -6,11 +6,12 @@ para padres protegido con clave.
 
 ## Qué incluye
 
-- **5 materias**: Matemática, Español, Ciencias, Estudios Sociales (con Cívica) e Inglés, de 1.º a 6.º grado. 75 temas en total, con ejes basados en los programas del MEP.
+- **6 materias**: Matemática, Español, Ciencias, Estudios Sociales (con Cívica), Inglés y Vida Cotidiana, de 1.º a 6.º grado. 87 temas en total, con ejes basados en los programas del MEP.
 - **Material de estudio** en cada tema: explicación corta, lo más importante y una actividad para **poner en práctica** fuera de la app.
 - **Práctica por tema** con explicación de cada respuesta. Matemática genera ejercicios nuevos cada vez.
-- **Tarea de hoy**: 7 preguntas (2 de matemática, 2 de español, 2 de una materia que rota y 1 de repaso del tema más flojo). Es la misma durante todo el día.
-- **Lecturas**: 12 lecturas (2 por grado) con preguntas de comprensión.
+- **Tarea de hoy**: 7 preguntas (2 de matemática, 2 de español, 2 de una materia que rota (Ciencias, Sociales, Inglés o Vida Cotidiana) y 1 de repaso del tema más flojo). Es la misma durante todo el día.
+- **Contenido del día**: cada materia destaca un *Tema del día*, las lecturas destacan la *Lectura del día* y cada día hay un examen nuevo.
+- **Lecturas**: 18 lecturas (3 por grado) con preguntas de comprensión.
 - **Exámenes** por materia y examen general, con nota de 0 a 100. No se dice si acertó hasta el final y después se repasan los errores.
 - **Buscador "¿Qué estás viendo?"**: busca temas por lo que el niño escribe. Si no hay, guarda la búsqueda para los padres.
 - **Panel para padres** (rueda ⚙️ en el inicio): clave inicial `11111` (se puede cambiar). Muestra práctica, % de acierto por tema, exámenes, temas por reforzar, búsquedas y ajustes.
@@ -42,3 +43,13 @@ npx expo start      # abre la app con Expo Go
 - `src/almacen.ts`: progreso guardado y estadísticas.
 
 > Los temas siguen los ejes de los programas de estudio del MEP, pero las preguntas y lecciones son originales y conviene que un docente las revise.
+
+## Llave de firma (para poder actualizar sin desinstalar)
+
+Android solo deja instalar una versión nueva encima de la anterior si las dos están firmadas con la misma llave y la nueva tiene un número de versión mayor. El flujo de compilación ya sube el número solo; falta guardar la llave como secretos del repositorio:
+
+1. En GitHub: **Settings → Secrets and variables → Actions → New repository secret**.
+2. Crea `ANDROID_KEYSTORE_BASE64` (el contenido del archivo `.p12` en base64) y `ANDROID_KEYSTORE_PASSWORD` (la contraseña).
+3. El alias de la llave es `primaria`.
+
+**La llave nunca debe subirse al repositorio** (`.gitignore` ya bloquea `.p12` y `.jks`). Guarda una copia en un lugar seguro: si se pierde, hay que desinstalar la app para poder instalar una con otra llave.

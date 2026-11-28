@@ -4,12 +4,13 @@ import { Barra, Boton, C, Pantalla, Tarjeta, estilosComunes as E, nombreGrado } 
 import { Datos } from '../almacen';
 import { EMOJI_MATERIA, MATERIAS, NOMBRE_MATERIA, PREGUNTAS_EXAMEN, PREGUNTAS_EXAMEN_GENERAL, notaExamen, type Materia } from '../contenido';
 
-export default function Examenes({ datos, onAtras, onEmpezar }: { datos: Datos; onAtras: () => void; onEmpezar: (m: Materia | 'todas') => void }) {
+export default function Examenes({ datos, fecha, onAtras, onEmpezar }: { datos: Datos; fecha: string; onAtras: () => void; onEmpezar: (m: Materia | 'todas') => void }) {
   const grado = datos.grado ?? 1;
   const ultima = (m: Materia | 'todas') => {
     const lista = datos.examenes.filter((e) => e.materia === m && e.grado === grado);
     return lista.length ? lista[lista.length - 1] : undefined;
   };
+  const hechosHoy = (m: Materia | 'todas') => datos.examenes.filter((e) => e.materia === m && e.grado === grado && e.fecha === fecha).length;
   const opciones: (Materia | 'todas')[] = ['todas', ...MATERIAS];
   return (
     <Pantalla>
@@ -17,7 +18,7 @@ export default function Examenes({ datos, onAtras, onEmpezar }: { datos: Datos; 
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
         <Tarjeta color={C.amarilloClaro}>
           <Text style={E.texto}>
-            📝 En el examen no se dice si acertaste hasta el final. Al terminar verás tu nota de 0 a 100 y podrás repasar lo que fallaste.
+            📝 Cada día hay un examen nuevo. No se dice si acertaste hasta el final. Al terminar verás tu nota de 0 a 100 y podrás repasar lo que fallaste.
           </Text>
         </Tarjeta>
         {opciones.map((m) => {
@@ -40,7 +41,7 @@ export default function Examenes({ datos, onAtras, onEmpezar }: { datos: Datos; 
                   </View>
                 ) : null}
               </View>
-              <Boton texto={u ? 'Hacer de nuevo' : 'Empezar examen'} tipo={u ? 'suave' : 'primario'} onPress={() => onEmpezar(m)} />
+              <Boton texto={hechosHoy(m) ? 'Hacer otro examen' : 'Examen de hoy'} tipo={hechosHoy(m) ? 'suave' : 'primario'} onPress={() => onEmpezar(m)} />
             </Tarjeta>
           );
         })}
