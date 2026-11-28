@@ -204,6 +204,102 @@ export const LECTURAS: Lectura[] = [
       item('¿Cuál es la idea principal?', 'Ser héroe es actuar con valentía y solidaridad, también en lo cotidiano', ['Los héroes ya no existen', 'Solo hay héroes en el pasado', 'Los héroes tienen poderes'], 'Es el mensaje final del texto.'),
     ],
   },
+  {
+    id: 'l1-lluvia',
+    grado: 1,
+    emoji: '🌧️',
+    titulo: 'Un día de lluvia',
+    texto: ['Hoy llueve mucho. Sofía usa su capa azul y sus botas. Salta en los charcos con su perro Max. Después se seca y toma chocolate caliente.'],
+    preguntas: [
+      item('¿Cómo está el día?', 'Lluvioso', ['Soleado', 'Con nieve', 'Seco'], 'El texto dice que llueve mucho.'),
+      item('¿De qué color es la capa de Sofía?', 'Azul', ['Roja', 'Verde', 'Amarilla'], 'Usa su capa azul.'),
+      item('¿Con quién juega Sofía?', 'Con su perro Max', ['Con su gata', 'Con su abuelo', 'Sola'], 'Salta con su perro Max.'),
+      item('¿Qué toma Sofía al final?', 'Chocolate caliente', ['Jugo frío', 'Agua', 'Leche fría'], 'Después se seca y toma chocolate caliente.'),
+    ],
+  },
+  {
+    id: 'l2-tucan',
+    grado: 2,
+    emoji: '🦜',
+    titulo: 'El tucán y su pico',
+    texto: [
+      'El tucán es un ave que vive en los bosques de Costa Rica. Tiene un pico muy grande y de colores. Aunque parece pesado, es liviano porque por dentro es hueco.',
+      'Con su pico el tucán alcanza frutas en ramas delgadas. También lo usa para refrescarse cuando hace calor.',
+    ],
+    preguntas: [
+      item('¿Dónde vive el tucán?', 'En los bosques', ['En el mar', 'En una cueva', 'En el desierto'], 'Vive en los bosques de Costa Rica.'),
+      item('¿Cómo es el pico del tucán?', 'Grande y de colores', ['Pequeño y negro', 'Muy corto', 'Sin color'], 'El texto lo describe así.'),
+      item('¿Por qué su pico es liviano?', 'Porque es hueco por dentro', ['Porque es de plástico', 'Porque es muy pequeño', 'Porque es de plumas'], 'Por dentro es hueco.'),
+      item('¿Para qué usa el pico?', 'Para alcanzar frutas', ['Para nadar', 'Para correr', 'Para dormir'], 'Alcanza frutas en ramas delgadas.'),
+    ],
+  },
+  {
+    id: 'l3-bomberos',
+    grado: 3,
+    emoji: '🚒',
+    titulo: 'Un día con los bomberos',
+    texto: [
+      'Los bomberos de mi comunidad nos visitaron en la escuela. Nos mostraron su camión rojo, sus mangueras y sus trajes especiales. Nos explicaron que los trajes los protegen del calor y del humo.',
+      'También nos enseñaron qué hacer en un incendio: mantener la calma, salir rápido y llamar al 911. Al final, todos practicamos un simulacro.',
+    ],
+    preguntas: [
+      item('¿Quiénes visitaron la escuela?', 'Los bomberos', ['Los policías', 'Los doctores', 'Los cocineros'], 'Visitaron la escuela los bomberos.'),
+      item('¿Para qué sirven sus trajes especiales?', 'Para protegerlos del calor y del humo', ['Para jugar', 'Para correr', 'Para ser más bonitos'], 'Así lo explicaron.'),
+      item('¿A qué número se debe llamar en un incendio?', '911', ['100', '800', '555'], 'Llamar al 911.'),
+      item('¿Qué hicieron al final?', 'Un simulacro', ['Una fiesta', 'Un examen', 'Un partido'], 'Practicaron un simulacro.'),
+    ],
+  },
+  {
+    id: 'l4-tortugas',
+    grado: 4,
+    emoji: '🐢',
+    titulo: 'Las tortugas de la playa',
+    texto: [
+      'Cada año, durante ciertas noches, las tortugas marinas llegan a algunas playas de Costa Rica para desovar. Cavan un hueco en la arena, depositan sus huevos y los cubren con cuidado antes de regresar al mar.',
+      'Cuando los huevos eclosionan, las pequeñas tortugas caminan hacia el agua guiadas por la luz de la luna. Sin embargo, las luces de las casas y la basura pueden confundirlas.',
+      'Por eso, muchas comunidades protegen las playas y piden a los visitantes apagar luces y no dejar desechos.',
+    ],
+    preguntas: [
+      item('¿A qué van las tortugas a la playa?', 'A desovar', ['A comer arena', 'A dormir una semana', 'A jugar'], 'Llegan para poner sus huevos.'),
+      item('¿Qué hacen con los huevos?', 'Los cubren con arena', ['Los llevan al mar', 'Los comen', 'Los dejan sin cubrir'], 'Depositan los huevos en un hueco y los cubren.'),
+      item('¿Qué puede confundir a las pequeñas tortugas?', 'Las luces de las casas', ['La luna', 'El mar', 'Los árboles'], 'La luz artificial las desorienta.'),
+      item('¿Qué piden las comunidades a los visitantes?', 'Apagar luces y no dejar basura', ['Hacer ruido', 'Tocar los huevos', 'Pasear con perros'], 'Para proteger a las tortugas.'),
+    ],
+  },
+  {
+    id: 'l5-cafe',
+    grado: 5,
+    emoji: '☕',
+    titulo: 'El camino del café',
+    texto: [
+      'El café es uno de los productos más conocidos de Costa Rica. Todo comienza en la finca, donde los recolectores cosechan los granos rojos de las plantas. Luego los granos se lavan, se secan al sol y se tuestan.',
+      'Durante mucho tiempo, el café fue la base de la economía costarricense. Con las ganancias se construyeron caminos, escuelas y teatros. Hoy muchas familias siguen cultivándolo.',
+      'Detrás de cada taza hay el trabajo de muchas personas.',
+    ],
+    preguntas: [
+      item('¿De qué color son los granos de café cuando se cosechan?', 'Rojos', ['Azules', 'Negros', 'Blancos'], 'Los granos cosechados son rojos.'),
+      item('¿Qué se hace después de lavar los granos?', 'Se secan al sol', ['Se congelan', 'Se tiran', 'Se plantan otra vez'], 'Luego se secan y se tuestan.'),
+      item('¿Qué se construyó gracias a las ganancias del café?', 'Caminos, escuelas y teatros', ['Aeropuertos y estadios', 'Solo casas', 'Nada'], 'Así lo dice el texto.'),
+      item('¿Cuál es la idea principal?', 'El café es importante en la historia y economía del país', ['El café es amargo', 'Hay que tomar más café', 'El café no sirve'], 'Resume el texto.'),
+    ],
+  },
+  {
+    id: 'l6-redes',
+    grado: 6,
+    emoji: '📱',
+    titulo: 'Pensar antes de publicar',
+    texto: [
+      'Valeria descubrió que un compañero había publicado una foto suya sin permiso. Se sintió molesta y triste. Al contárselo a su maestra, entendió que existen reglas para cuidar la privacidad en internet.',
+      'Su grupo aprendió que antes de publicar algo hay que preguntarse: ¿esto puede lastimar a alguien?, ¿tengo permiso?, ¿me gustaría que lo hicieran conmigo? Además, todo lo que se publica puede quedar en la red por mucho tiempo.',
+      'Desde entonces, el grupo creó un acuerdo para respetarse tanto en la escuela como en las redes.',
+    ],
+    preguntas: [
+      item('¿Qué hizo el compañero de Valeria?', 'Publicó una foto suya sin permiso', ['La felicitó', 'Le prestó su celular', 'Le regaló una foto'], 'Eso la molestó.'),
+      item('¿A quién se lo contó Valeria?', 'A su maestra', ['A un desconocido', 'A nadie', 'A un vecino'], 'Habló con su maestra.'),
+      item('¿Qué conviene preguntarse antes de publicar?', 'Si puede lastimar a alguien y si tengo permiso', ['Cuántos "me gusta" tendrá', 'Si es divertido para mí solamente', 'Si nadie lo verá'], 'Así cuidamos a los demás.'),
+      item('¿Qué hizo el grupo al final?', 'Crearon un acuerdo para respetarse', ['Dejaron de hablarse', 'Borraron la escuela', 'Publicaron más fotos'], 'Crearon un acuerdo de respeto.'),
+    ],
+  },
 ];
 
 export const lecturasDe = (grado: number): Lectura[] => LECTURAS.filter((l) => l.grado === grado);

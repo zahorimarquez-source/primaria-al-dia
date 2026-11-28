@@ -9,13 +9,14 @@ import {
   generarExamen,
   generarPreguntas,
   preguntasDeLectura,
+  semillaExamen,
   tareaDelDia,
   type Lectura,
   type Materia,
   type Pregunta,
   type Tema,
 } from './src/contenido';
-import { fechaClave, rngAleatorio } from './src/util';
+import { crearRng, fechaClave, rngAleatorio } from './src/util';
 import { C } from './src/ui';
 import Bienvenida from './src/pantallas/Bienvenida';
 import Inicio from './src/pantallas/Inicio';
@@ -100,7 +101,7 @@ export default function App() {
     nueva(
       {
         titulo: m === 'todas' ? 'Examen general' : `Examen de ${NOMBRE_MATERIA[m]}`,
-        preguntas: generarExamen(grado, m, rngAleatorio()),
+        preguntas: generarExamen(grado, m, crearRng(semillaExamen(hoy, grado, m, datos.examenes.filter((e) => e.fecha === hoy && e.grado === grado && e.materia === m).length))),
         modo: 'examen',
         materiaExamen: m,
       },
@@ -158,7 +159,7 @@ export default function App() {
       />
     );
   } else if (ruta.n === 'materia') {
-    pantalla = <MateriaPantalla datos={datos} materia={ruta.materia} onAtras={volver} onTema={(t) => ir({ n: 'tema', tema: t })} />;
+    pantalla = <MateriaPantalla datos={datos} materia={ruta.materia} fecha={hoy} onAtras={volver} onTema={(t) => ir({ n: 'tema', tema: t })} />;
   } else if (ruta.n === 'tema') {
     pantalla = <TemaPantalla datos={datos} tema={ruta.tema} onAtras={volver} onPracticar={() => practicarTema(ruta.tema)} />;
   } else if (ruta.n === 'buscar') {
@@ -173,7 +174,7 @@ export default function App() {
       />
     );
   } else if (ruta.n === 'lecturas') {
-    pantalla = <ListaLecturas datos={datos} onAtras={volver} onLectura={(l) => ir({ n: 'lectura', lectura: l })} />;
+    pantalla = <ListaLecturas datos={datos} fecha={hoy} onAtras={volver} onLectura={(l) => ir({ n: 'lectura', lectura: l })} />;
   } else if (ruta.n === 'lectura') {
     pantalla = (
       <LeerLectura
@@ -183,7 +184,7 @@ export default function App() {
       />
     );
   } else if (ruta.n === 'examenes') {
-    pantalla = <Examenes datos={datos} onAtras={volver} onEmpezar={(m) => empezarExamen(m)} />;
+    pantalla = <Examenes datos={datos} fecha={hoy} onAtras={volver} onEmpezar={(m) => empezarExamen(m)} />;
   } else if (ruta.n === 'padres') {
     pantalla = (
       <Padres

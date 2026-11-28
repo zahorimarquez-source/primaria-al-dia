@@ -1,4 +1,4 @@
-import { TEMAS, GRADOS, MATERIAS, LECTURAS, LECCIONES, generarPreguntas, generarExamen, preguntasDeLectura, tareaDelDia, buscarTemas, temasDe, PREGUNTAS_POR_PRACTICA, PREGUNTAS_TAREA, PREGUNTAS_EXAMEN, PREGUNTAS_EXAMEN_GENERAL } from '../src/contenido';
+import { TEMAS, GRADOS, MATERIAS, LECTURAS, LECCIONES, generarPreguntas, generarExamen, temaDelDia, lecturaDelDia, semillaExamen, preguntasDeLectura, tareaDelDia, buscarTemas, temasDe, PREGUNTAS_POR_PRACTICA, PREGUNTAS_TAREA, PREGUNTAS_EXAMEN, PREGUNTAS_EXAMEN_GENERAL } from '../src/contenido';
 import { crearRng } from '../src/util';
 
 let errores = 0;
@@ -73,7 +73,7 @@ for (const t of TEMAS) {
 for (const id of Object.keys(LECCIONES)) if (!TEMAS.some((t) => t.id === id)) falla(`lección huérfana: ${id}`);
 
 // 3c) Lecturas: 2 por grado, 4 preguntas válidas
-for (const g of GRADOS) if (LECTURAS.filter((l) => l.grado === g).length < 2) falla(`g${g}: menos de 2 lecturas`);
+for (const g of GRADOS) if (LECTURAS.filter((l) => l.grado === g).length < 3) falla(`g${g}: menos de 3 lecturas`);
 for (const l of LECTURAS) {
   const ps = preguntasDeLectura(l, crearRng(7));
   if (ps.length !== 4) falla(`${l.id}: ${ps.length} preguntas`);
@@ -91,6 +91,25 @@ for (const g of GRADOS) {
     if (ex.length < esperado - 2) falla(`examen g${g} ${m}: solo ${ex.length} preguntas`);
     if (new Set(ex.map((p) => p.enunciado)).size !== ex.length) falla(`examen g${g} ${m}: repetidas`);
   }
+}
+
+// 3e) Contenido del día: estable en el día y rota entre días
+for (const g of GRADOS) {
+  for (const m of MATERIAS) {
+    const a = temaDelDia(g, m, '2026-11-27');
+    if (!a || a.id !== temaDelDia(g, m, '2026-11-27')!.id) falla(`tema del día g${g} ${m}: inestable`);
+    const vistos = new Set<string>();
+    for (let d = 1; d <= 12; d++) vistos.add(temaDelDia(g, m, `2026-12-${String(d).padStart(2, '0')}`)!.id);
+    if (vistos.size < Math.min(2, temasDe(g, m).length)) falla(`tema del día g${g} ${m}: no rota`);
+  }
+  const ls = new Set<string>();
+  for (let d = 1; d <= 9; d++) ls.add(lecturaDelDia(g, `2026-12-${String(d).padStart(2, '0')}`)!.id);
+  if (ls.size < 3) falla(`lectura del día g${g}: no rota entre las 3`);
+  const e1 = generarExamen(g, 'matematica', crearRng(semillaExamen('2026-11-27', g, 'matematica', 0))).map((p) => p.enunciado).join('|');
+  const e2 = generarExamen(g, 'matematica', crearRng(semillaExamen('2026-11-27', g, 'matematica', 0))).map((p) => p.enunciado).join('|');
+  const e3 = generarExamen(g, 'matematica', crearRng(semillaExamen('2026-11-28', g, 'matematica', 0))).map((p) => p.enunciado).join('|');
+  if (e1 !== e2) falla(`examen del día g${g}: no es estable`);
+  if (e1 === e3) falla(`examen del día g${g}: igual al día siguiente`);
 }
 
 // 4) Buscador

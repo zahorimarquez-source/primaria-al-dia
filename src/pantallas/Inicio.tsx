@@ -74,7 +74,7 @@ export default function Inicio({ datos, tareaHecha, onTarea, onMateria, onBuscar
             <Tarjeta
               key={m}
               style={{ width: '48%', alignItems: 'center', paddingVertical: 20 }}
-              color={[C.azulClaro, C.verdeClaro, C.amarilloClaro, C.rojoClaro, '#EEE8FF'][k % 5]}
+              color={[C.azulClaro, C.verdeClaro, C.amarilloClaro, C.rojoClaro, '#EEE8FF', '#E0F5F5'][k % 6]}
               onPress={() => onMateria(m)}
             >
               <Text style={{ fontSize: 40 }}>{EMOJI_MATERIA[m]}</Text>

@@ -2,22 +2,25 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Barra, Boton, C, Pantalla, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos } from '../almacen';
-import { lecturasDe, type Lectura } from '../contenido';
+import { lecturaDelDia, lecturasDe, type Lectura } from '../contenido';
 
-export function ListaLecturas({ datos, onAtras, onLectura }: { datos: Datos; onAtras: () => void; onLectura: (l: Lectura) => void }) {
+export function ListaLecturas({ datos, fecha, onAtras, onLectura }: { datos: Datos; fecha: string; onAtras: () => void; onLectura: (l: Lectura) => void }) {
   const grado = datos.grado ?? 1;
+  const delDia = lecturaDelDia(grado, fecha);
+  const lista = [...lecturasDe(grado)].sort((a, b) => (a.id === delDia?.id ? -1 : b.id === delDia?.id ? 1 : 0));
   return (
     <Pantalla>
       <Barra titulo={`Lecturas · ${nombreGrado(grado)}`} onAtras={onAtras} />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
         <Text style={E.suave}>Lee con calma y luego responde las preguntas:</Text>
-        {lecturasDe(grado).map((l) => {
+        {lista.map((l) => {
           const hechas = datos.sesiones.filter((s) => s.temaId === `lectura:${l.id}`);
           const mejor = hechas.reduce((m, s) => Math.max(m, s.aciertos), 0);
           return (
             <Tarjeta key={l.id} onPress={() => onLectura(l)} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <Text style={{ fontSize: 36 }}>{l.emoji}</Text>
               <View style={{ flex: 1 }}>
+                {l.id === delDia?.id ? <Text style={{ fontSize: 12, fontWeight: '800', color: '#9A6B00' }}>⭐ LECTURA DEL DÍA</Text> : null}
                 <Text style={E.subtitulo}>{l.titulo}</Text>
                 <Text style={E.suave}>{hechas.length ? `Mejor resultado: ${mejor} de ${l.preguntas.length}` : 'Aún no la has leído'}</Text>
               </View>

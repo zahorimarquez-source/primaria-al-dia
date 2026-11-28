@@ -6,3 +6,7 @@ ios/
 *.apk
 *.aab
 npm-debug.*
+*.jks
+*.p12
+*.keystore
+llave/

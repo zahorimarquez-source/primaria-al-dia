@@ -1,8 +1,8 @@
 import type { Rng } from '../util';
 
-export type Materia = 'matematica' | 'espanol' | 'ciencias' | 'sociales' | 'ingles';
+export type Materia = 'matematica' | 'espanol' | 'ciencias' | 'sociales' | 'ingles' | 'vida';
 
-export const MATERIAS: Materia[] = ['matematica', 'espanol', 'ciencias', 'sociales', 'ingles'];
+export const MATERIAS: Materia[] = ['matematica', 'espanol', 'ciencias', 'sociales', 'ingles', 'vida'];
 
 export interface PreguntaBase {
   enunciado: string;
@@ -33,6 +33,7 @@ export const NOMBRE_MATERIA: Record<Materia, string> = {
   ciencias: 'Ciencias',
   sociales: 'Estudios Sociales',
   ingles: 'Inglés',
+  vida: 'Vida Cotidiana',
 };
 
 export const EMOJI_MATERIA: Record<Materia, string> = {
@@ -41,4 +42,5 @@ export const EMOJI_MATERIA: Record<Materia, string> = {
   ciencias: '🔬',
   sociales: '🌎',
   ingles: '🔤',
+  vida: '🏡',
 };

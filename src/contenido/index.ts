@@ -3,7 +3,8 @@ import { TEMAS_ESPANOL } from './espanol';
 import { TEMAS_CIENCIAS } from './ciencias';
 import { TEMAS_SOCIALES } from './sociales';
 import { TEMAS_INGLES } from './ingles';
-import { lecturaPorId, type Lectura } from './lecturas';
+import { TEMAS_VIDA } from './vida';
+import { lecturaPorId, lecturasDe, type Lectura } from './lecturas';
 import { armar } from './ayudas';
 import { MATERIAS, type Materia, type Pregunta, type Tema } from './tipos';
 import { crearRng, hashTexto, mezclar, normalizar, type Rng } from '../util';
@@ -12,7 +13,7 @@ export * from './tipos';
 export { LECTURAS, lecturaPorId, lecturasDe, type Lectura } from './lecturas';
 export { leccionDe, LECCIONES, type Leccion } from './lecciones';
 
-export const TEMAS: Tema[] = [...TEMAS_MATEMATICA, ...TEMAS_ESPANOL, ...TEMAS_CIENCIAS, ...TEMAS_SOCIALES, ...TEMAS_INGLES];
+export const TEMAS: Tema[] = [...TEMAS_MATEMATICA, ...TEMAS_ESPANOL, ...TEMAS_CIENCIAS, ...TEMAS_SOCIALES, ...TEMAS_INGLES, ...TEMAS_VIDA];
 
 export const GRADOS = [1, 2, 3, 4, 5, 6] as const;
 
@@ -50,6 +51,28 @@ export function preguntasDeLectura(l: Lectura, rng: Rng): Pregunta[] {
   return l.preguntas.map((it) => ({ ...armar(rng, it.p, it.c, it.x, it.e), temaId: `lectura:${l.id}` }));
 }
 
+/* ───────────────────────── Contenido del día ───────────────────────── */
+
+/** Tema destacado de una materia: cambia cada día y es el mismo para todo el día. */
+export function temaDelDia(grado: number, materia: Materia, fecha: string): Tema | undefined {
+  const lista = temasDe(grado, materia);
+  if (!lista.length) return undefined;
+  return lista[(diaDelAnio(fecha) + MATERIAS.indexOf(materia)) % lista.length];
+}
+
+/** Lectura destacada del día para un grado. */
+export function lecturaDelDia(grado: number, fecha: string): Lectura | undefined {
+  const lista = lecturasDe(grado);
+  return lista.length ? lista[diaDelAnio(fecha) % lista.length] : undefined;
+}
+
+/**
+ * Semilla del examen: depende del día, grado, materia y de cuántos exámenes
+ * se han hecho hoy de esa materia, así cada día (y cada intento) trae uno distinto.
+ */
+export const semillaExamen = (fecha: string, grado: number, materia: Materia | 'todas', intento: number): number =>
+  hashTexto(`${fecha}|${grado}|${materia}|${intento}`);
+
 /* ───────────────────────── Tarea del día ───────────────────────── */
 
 export interface PlanTarea {
@@ -68,7 +91,7 @@ export const PREGUNTAS_TAREA = 7;
 /**
  * La tarea del día es la misma durante todo el día para un grado:
  * 2 de matemática, 2 de español, 2 de una materia que rota cada día
- * (ciencias, sociales o inglés) y 1 de repaso del tema más flojo.
+ * (ciencias, sociales, inglés o vida cotidiana) y 1 de repaso del tema más flojo.
  * `temaDebil` es el tema donde el niño más ha fallado (si hay uno).
  */
 export function tareaDelDia(grado: number, fecha: string, temaDebil?: string): PlanTarea {
@@ -78,10 +101,10 @@ export function tareaDelDia(grado: number, fecha: string, temaDebil?: string): P
     const lista = temasDe(grado, m);
     return lista[(dia + desplazo) % lista.length];
   };
-  const rotante: Materia = (['ciencias', 'sociales', 'ingles'] as const)[dia % 3];
+  const rotante: Materia = (['ciencias', 'sociales', 'ingles', 'vida'] as const)[dia % 4];
   const tm = elegirTema('matematica');
   const te = elegirTema('espanol');
-  const tr = elegirTema(rotante, Math.floor(dia / 3));
+  const tr = elegirTema(rotante, Math.floor(dia / 4));
   const preguntas: Pregunta[] = [...generarPreguntas(tm, 2, rng), ...generarPreguntas(te, 2, rng), ...generarPreguntas(tr, 2, rng)];
   const temas = [tm, te, tr];
 
