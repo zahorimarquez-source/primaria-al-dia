@@ -1,4 +1,4 @@
-# Primaria al Día
+# Chispa 🐶 — Primaria al Día
 
 App Android para estudiantes de primaria (1.º a 6.º grado) de Costa Rica. Cada día propone una tarea
 según el grado, tiene prácticas por tema (Matemática y Español), un buscador de temas y un panel
