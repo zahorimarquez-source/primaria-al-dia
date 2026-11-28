@@ -1,10 +1,12 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Boton, C, Insignia, Pantalla, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
+import { Boton, C, Insignia, Pantalla, Progreso, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos, estrellas, racha } from '../almacen';
 import { EMOJI_MATERIA, MATERIAS, NOMBRE_MATERIA, type Materia } from '../contenido';
 import Chispa, { frasesDelDia } from '../Chispa';
 import { NOMBRE_NIVEL, mostrarFecha, type Ajustes } from '../dificultad';
+import { diasDeLaSemana, insigniasNuevas } from '../logros';
+import { fechaClave } from '../util';
 
 interface Props {
   datos: Datos;
@@ -15,6 +17,8 @@ interface Props {
   onBuscar: () => void;
   onLecturas: () => void;
   onExamenes: () => void;
+  onLogros: () => void;
+  onVistas: (ids: string[]) => void;
   onPadres: () => void;
 }
 
@@ -35,8 +39,10 @@ function textoExamenes(a: Ajustes): string | null {
   return `Faltan ${e.diasFaltan} ${e.diasFaltan === 1 ? 'día' : 'días'} para la semana de exámenes${e.inicio ? ` (${mostrarFecha(e.inicio)})` : ''}.`;
 }
 
-export default function Inicio({ datos, tareaHecha, ajustes, onTarea, onMateria, onBuscar, onLecturas, onExamenes, onPadres }: Props) {
+export default function Inicio({ datos, tareaHecha, ajustes, onTarea, onMateria, onBuscar, onLecturas, onExamenes, onLogros, onVistas, onPadres }: Props) {
   const r = racha(datos);
+  const nuevas = insigniasNuevas(datos);
+  const diasSemana = diasDeLaSemana(datos, fechaClave());
   const aviso = textoExamenes(ajustes);
   return (
     <Pantalla>
@@ -64,6 +70,18 @@ export default function Inicio({ datos, tareaHecha, ajustes, onTarea, onMateria,
         </View>
 
         <View style={{ padding: 16, gap: 14 }}>
+          {nuevas.length > 0 ? (
+            <Tarjeta color={C.amarilloClaro} style={{ borderColor: C.amarillo }}>
+              <Text style={{ fontSize: 13, fontWeight: '800', color: C.naranja }}>🎉 ¡NUEVA {nuevas.length > 1 ? 'S INSIGNIAS' : ' INSIGNIA'}!</Text>
+              {nuevas.map((n) => (
+                <Text key={n.id} style={{ fontSize: 18, fontWeight: '900', color: C.texto, marginTop: 4 }}>
+                  {n.emoji} {n.nombre}
+                </Text>
+              ))}
+              <Boton texto="¡Genial!" style={{ marginTop: 10 }} onPress={() => onVistas(nuevas.map((n) => n.id))} />
+            </Tarjeta>
+          ) : null}
+
           {aviso ? (
             <Tarjeta color={C.naranjaClaro} style={{ borderColor: C.naranja }}>
               <Text style={{ fontSize: 13, fontWeight: '800', color: C.naranja }}>📅 MODO EXÁMENES</Text>
@@ -91,6 +109,19 @@ export default function Inicio({ datos, tareaHecha, ajustes, onTarea, onMateria,
               <Text style={E.subtitulo}>¿Qué estás viendo en clase?</Text>
               <Text style={E.suave}>Escribe el tema y practica sobre él</Text>
             </View>
+          </Tarjeta>
+
+          <Tarjeta onPress={onLogros} style={{ gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Text style={{ fontSize: 28 }}>🏅</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={E.subtitulo}>Meta de la semana</Text>
+                <Text style={E.suave}>
+                  {Math.min(diasSemana, datos.metaSemanal)} de {datos.metaSemanal} días · toca para ver tus insignias
+                </Text>
+              </View>
+            </View>
+            <Progreso valor={diasSemana / datos.metaSemanal} color={diasSemana >= datos.metaSemanal ? C.verde : C.azul} />
           </Tarjeta>
 
           <Text style={E.subtitulo}>Materias</Text>

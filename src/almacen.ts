@@ -38,6 +38,10 @@ export interface Datos {
   nivelFijo: 1 | 2 | 3 | null;
   /** Primer día (AAAA-MM-DD) de cada semana de exámenes del colegio. */
   fechasExamen: string[];
+  /** Insignias cuyo aviso de "¡nueva insignia!" ya se mostró. */
+  insigniasVistas: string[];
+  /** Días de práctica que el niño se propone cada semana (3 a 7). */
+  metaSemanal: number;
 }
 
 export const PIN_INICIAL = '11111';
@@ -53,6 +57,8 @@ export const datosVacios = (): Datos => ({
   examenes: [],
   nivelFijo: null,
   fechasExamen: [],
+  insigniasVistas: [],
+  metaSemanal: 5,
 });
 
 export async function cargar(): Promise<Datos> {

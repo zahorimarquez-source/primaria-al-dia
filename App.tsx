@@ -27,6 +27,7 @@ import Resultado from './src/pantallas/Resultado';
 import Buscar from './src/pantallas/Buscar';
 import Padres from './src/pantallas/Padres';
 import Examenes from './src/pantallas/Examenes';
+import Logros from './src/pantallas/Logros';
 import { LeerLectura, ListaLecturas } from './src/pantallas/Lecturas';
 
 type Modo = 'practica' | 'tarea' | 'examen' | 'lectura';
@@ -40,6 +41,7 @@ type Ruta =
   | { n: 'lecturas' }
   | { n: 'lectura'; lectura: Lectura }
   | { n: 'examenes' }
+  | { n: 'logros' }
   | { n: 'practica'; clave: number; titulo: string; preguntas: Pregunta[]; modo: Modo; tema?: Tema; materiaExamen?: Materia | 'todas' }
   | { n: 'resultado'; titulo: string; aciertos: number; total: number; modo: Modo; tema?: Tema; materiaExamen?: Materia | 'todas'; fallos: Respuesta[] };
 
@@ -158,6 +160,8 @@ export default function App() {
         onBuscar={() => ir({ n: 'buscar' })}
         onLecturas={() => ir({ n: 'lecturas' })}
         onExamenes={() => ir({ n: 'examenes' })}
+        onLogros={() => ir({ n: 'logros' })}
+        onVistas={(ids) => actualizar((d) => ({ ...d, insigniasVistas: [...new Set([...d.insigniasVistas, ...ids])] }))}
         onPadres={() => ir({ n: 'padres' })}
       />
     );
@@ -188,6 +192,8 @@ export default function App() {
     );
   } else if (ruta.n === 'examenes') {
     pantalla = <Examenes datos={datos} fecha={hoy} ajustes={aj} onAtras={volver} onEmpezar={(m) => empezarExamen(m)} />;
+  } else if (ruta.n === 'logros') {
+    pantalla = <Logros datos={datos} hoy={hoy} onAtras={volver} />;
   } else if (ruta.n === 'padres') {
     pantalla = (
       <Padres
@@ -195,7 +201,7 @@ export default function App() {
         onAtras={volver}
         onCambiar={(parcial) => actualizar((d) => ({ ...d, ...parcial }))}
         onBorrar={() => {
-          actualizar((d) => ({ ...d, sesiones: [], tareasHechas: [], busquedas: [], examenes: [] }));
+          actualizar((d) => ({ ...d, sesiones: [], tareasHechas: [], busquedas: [], examenes: [], insigniasVistas: [] }));
           alInicio();
         }}
       />

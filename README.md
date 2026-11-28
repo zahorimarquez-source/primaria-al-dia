@@ -58,3 +58,8 @@ Android solo deja instalar una versión nueva encima de la anterior si las dos e
 
 - Tres niveles de dificultad por grado (1 fácil, 2 medio, 3 difícil): cambian cuántas opciones hay (3, 4 o hasta 5) y qué tan grandes son los números. Se eligen en automático según los aciertos recientes o los fija el padre en ⚙️.
 - En ⚙️ el padre anota el primer día de cada semana de exámenes. Desde 14 días antes la app sube un nivel y agrega preguntas a la práctica (12), la tarea (12) y los exámenes (+4).
+
+## Más preguntas y logros
+
+- `src/contenido/extras/`: preguntas adicionales por tema (hoy Español y Ciencias, 242 en total) que se suman al banco original.
+- Insignias, racha y meta semanal con Chispa (`src/logros.ts`, pantalla "Mis logros"); el padre elige la meta (3 a 7 días) en ⚙️.
