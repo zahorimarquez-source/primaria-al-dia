@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Primaria al Día",
+    "slug": "primaria-al-dia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "cr.primariaaldia.app",
+      "versionCode": 1
+    }
+  }
+}
