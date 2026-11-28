@@ -1,0 +1,116 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fechaClave } from './util';
+
+export interface Sesion {
+  fecha: string; // AAAA-MM-DD
+  hora: number; // marca de tiempo
+  temaId: string;
+  aciertos: number;
+  total: number;
+  tipo: 'practica' | 'tarea';
+}
+
+export interface Busqueda {
+  texto: string;
+  fecha: string;
+  encontrado: boolean;
+}
+
+export interface Datos {
+  nombre: string;
+  grado: number | null;
+  pin: string;
+  sesiones: Sesion[];
+  tareasHechas: string[];
+  busquedas: Busqueda[];
+}
+
+export const PIN_INICIAL = '11111';
+const CLAVE = 'primaria-al-dia/v1';
+
+export const datosVacios = (): Datos => ({
+  nombre: '',
+  grado: null,
+  pin: PIN_INICIAL,
+  sesiones: [],
+  tareasHechas: [],
+  busquedas: [],
+});
+
+export async function cargar(): Promise<Datos> {
+  try {
+    const t = await AsyncStorage.getItem(CLAVE);
+    if (!t) return datosVacios();
+    return { ...datosVacios(), ...JSON.parse(t) };
+  } catch {
+    return datosVacios();
+  }
+}
+
+export async function guardar(d: Datos): Promise<void> {
+  try {
+    await AsyncStorage.setItem(CLAVE, JSON.stringify(d));
+  } catch {
+    // Si no se puede guardar, la app sigue funcionando con lo que tiene en memoria.
+  }
+}
+
+/* ───────────── Cálculos de progreso ───────────── */
+
+export const estrellas = (d: Datos): number => d.sesiones.reduce((s, x) => s + x.aciertos, 0);
+
+export function racha(d: Datos, hoy: string = fechaClave()): number {
+  const dias = new Set(d.sesiones.map((s) => s.fecha));
+  const cursor = new Date(hoy + 'T12:00:00');
+  if (!dias.has(fechaClave(cursor))) cursor.setDate(cursor.getDate() - 1); // hoy aún cuenta
+  let n = 0;
+  while (dias.has(fechaClave(cursor))) {
+    n++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return n;
+}
+
+export interface ResumenTema {
+  temaId: string;
+  aciertos: number;
+  total: number;
+  sesiones: number;
+  porcentaje: number;
+}
+
+export function resumenPorTema(d: Datos): ResumenTema[] {
+  const m = new Map<string, ResumenTema>();
+  for (const s of d.sesiones) {
+    const r = m.get(s.temaId) ?? { temaId: s.temaId, aciertos: 0, total: 0, sesiones: 0, porcentaje: 0 };
+    r.aciertos += s.aciertos;
+    r.total += s.total;
+    r.sesiones += 1;
+    m.set(s.temaId, r);
+  }
+  return [...m.values()].map((r) => ({ ...r, porcentaje: r.total ? Math.round((r.aciertos / r.total) * 100) : 0 }));
+}
+
+/**
+ * El tema con peor porcentaje (mínimo 3 respuestas), para el repaso de la tarea.
+ * Solo cuenta lo anterior a `antesDe`, así la tarea de hoy no cambia durante el día.
+ */
+export function temaMasDebil(d: Datos, antesDe: string): string | undefined {
+  const flojos = resumenPorTema({ ...d, sesiones: d.sesiones.filter((s) => s.fecha < antesDe) })
+    .filter((r) => r.total >= 3 && r.porcentaje < 70)
+    .sort((a, b) => a.porcentaje - b.porcentaje);
+  return flojos[0]?.temaId;
+}
+
+export function actividadUltimosDias(d: Datos, dias = 7): { fecha: string; preguntas: number }[] {
+  const out: { fecha: string; preguntas: number }[] = [];
+  const cursor = new Date();
+  cursor.setDate(cursor.getDate() - (dias - 1));
+  for (let i = 0; i < dias; i++) {
+    const f = fechaClave(cursor);
+    const preguntas = d.sesiones.filter((s) => s.fecha === f).reduce((a, s) => a + s.total, 0);
+    out.push({ fecha: f, preguntas });
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return out;
+}
