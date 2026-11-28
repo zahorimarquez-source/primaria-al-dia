@@ -2,7 +2,7 @@
   "expo": {
     "name": "Chispa",
     "slug": "primaria-al-dia",
-    "version": "1.6.0",
+    "version": "1.6.1",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "android": {
@@ -14,7 +14,8 @@
       }
     },
     "plugins": [
-      "./plugins/firma-android.js"
+      "./plugins/firma-android.js",
+      "./plugins/pantalla-inicio-android.js"
     ],
     "icon": "./assets/icon.png"
   }
