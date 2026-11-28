@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Boton, C, Pantalla, estilosComunes as E, nombreGrado } from '../ui';
 import { GRADOS } from '../contenido';
+import Chispa from '../Chispa';
 
 export default function Bienvenida({ onListo }: { onListo: (nombre: string, grado: number) => void }) {
   const [nombre, setNombre] = useState('');
@@ -9,8 +10,8 @@ export default function Bienvenida({ onListo }: { onListo: (nombre: string, grad
   return (
     <Pantalla>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
-        <Text style={{ fontSize: 56, textAlign: 'center' }}>🎒</Text>
-        <Text style={[E.titulo, { textAlign: 'center' }]}>¡Bienvenido a Primaria al Día!</Text>
+        <Chispa tamano={110} mensaje="¡Guau! Soy Chispa y voy a aprender contigo cada día. ¿Cómo te llamas?" />
+        <Text style={[E.titulo, { textAlign: 'center' }]}>¡Bienvenido a Chispa!</Text>
         <Text style={[E.texto, { textAlign: 'center', color: C.suave }]}>Practica cada día con tareas del grado que cursas.</Text>
 
         <Text style={E.subtitulo}>¿Cómo te llamas?</Text>

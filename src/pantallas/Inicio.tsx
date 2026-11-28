@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Boton, C, Pantalla, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos, estrellas, racha } from '../almacen';
+import Chispa, { frasesDelDia } from '../Chispa';
 import { EMOJI_MATERIA, MATERIAS, NOMBRE_MATERIA, PREGUNTAS_TAREA, type Materia } from '../contenido';
 
 interface Props {
@@ -33,6 +34,8 @@ export default function Inicio({ datos, tareaHecha, onTarea, onMateria, onBuscar
             <Text style={{ fontSize: 24 }}>⚙️</Text>
           </Pressable>
         </View>
+
+        <Chispa mensaje={frasesDelDia(datos.nombre, tareaHecha, r, new Date().getDate())} />
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Tarjeta style={{ flex: 1, alignItems: 'center' }} color={C.amarilloClaro}>
