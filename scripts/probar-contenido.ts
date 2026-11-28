@@ -1,22 +1,44 @@
 import { TEMAS, GRADOS, MATERIAS, LECTURAS, LECCIONES, generarPreguntas, generarExamen, temaDelDia, lecturaDelDia, semillaExamen, preguntasDeLectura, tareaDelDia, buscarTemas, temasDe, PREGUNTAS_POR_PRACTICA, PREGUNTAS_TAREA, PREGUNTAS_EXAMEN, PREGUNTAS_EXAMEN_GENERAL } from '../src/contenido';
-import { crearRng } from '../src/util';
+import { conNivel, crearRng } from '../src/util';
+import { ajustes, estadoExamenes, leerFecha, nivelAutomatico } from '../src/dificultad';
+import { datosVacios } from '../src/almacen';
 
 let errores = 0;
 const falla = (msg: string) => { errores++; console.error('✗', msg); };
 
-// 1) Cada tema: 400 preguntas válidas
+const num = (s: string) => Number(s.replace(/\s| /g, ''));
+
+// 1) Cada tema: 400 preguntas válidas en cada nivel (1 fácil, 2 medio, 3 difícil)
 for (const t of TEMAS) {
-  const rng = crearRng(12345);
-  for (let i = 0; i < 400; i++) {
-    const p = t.crear(rng);
-    if (p.opciones.length < 2 || p.opciones.length > 4) falla(`${t.id}: ${p.opciones.length} opciones — ${p.enunciado}`);
-    if (new Set(p.opciones).size !== p.opciones.length) falla(`${t.id}: opciones repetidas — ${p.enunciado}`);
-    if (!(p.correcta >= 0 && p.correcta < p.opciones.length)) falla(`${t.id}: índice inválido`);
-    const todo = p.enunciado + p.opciones.join('|') + p.explicacion;
-    if (/NaN|undefined|Infinity|null/.test(todo)) falla(`${t.id}: valor raro — ${todo}`);
+  for (const nivel of [1, 2, 3] as const) {
+    const rng = crearRng(12345);
+    let mayor = 0;
+    for (let i = 0; i < 400; i++) {
+      const p = conNivel(nivel, () => t.crear(rng));
+      mayor = Math.max(mayor, p.opciones.length);
+      if (p.opciones.length < 2 || p.opciones.length > nivel + 2) falla(`${t.id} n${nivel}: ${p.opciones.length} opciones — ${p.enunciado}`);
+      if (new Set(p.opciones).size !== p.opciones.length) falla(`${t.id} n${nivel}: opciones repetidas — ${p.enunciado}`);
+      if (!(p.correcta >= 0 && p.correcta < p.opciones.length)) falla(`${t.id} n${nivel}: índice inválido`);
+      const todo = p.enunciado + p.opciones.join('|') + p.explicacion;
+      if (/NaN|undefined|Infinity|null/.test(todo)) falla(`${t.id} n${nivel}: valor raro — ${todo}`);
+    }
+    const n = generarPreguntas(t, PREGUNTAS_POR_PRACTICA, crearRng(1), nivel).length;
+    if (n < 5) falla(`${t.id} n${nivel}: solo ${n} preguntas distintas`);
   }
-  const n = generarPreguntas(t, PREGUNTAS_POR_PRACTICA, crearRng(1)).length;
-  if (n < 5) falla(`${t.id}: solo ${n} preguntas distintas`);
+}
+
+// Niveles: más opciones y números más grandes cuanto más difícil
+{
+  const t = TEMAS.find((x) => x.id === 'm3-suma-4-cifras')!;
+  const media = (nivel: 1 | 2 | 3) => {
+    const rng = crearRng(5);
+    let tot = 0;
+    for (let i = 0; i < 200; i++) tot += num(conNivel(nivel, () => t.crear(rng)).enunciado.split(' ')[0]);
+    return tot / 200;
+  };
+  if (!(media(1) < media(2) && media(2) < media(3))) falla('los números no crecen con el nivel');
+  const opc = (nivel: 1 | 2 | 3) => conNivel(nivel, () => t.crear(crearRng(3))).opciones.length;
+  if (!(opc(1) === 3 && opc(2) === 4 && opc(3) >= 4)) falla(`opciones por nivel: ${opc(1)},${opc(2)},${opc(3)}`);
 }
 
 // 2) Verificación aritmética independiente de los temas simples
@@ -35,7 +57,6 @@ const check = (id: string, re: RegExp, f: (m: RegExpMatchArray) => number) => {
   }
   if (!visto) falla(`${id}: patrón nunca coincidió`);
 };
-const num = (s: string) => Number(s.replace(/\s| /g, ''));
 check('m1-sumas-restas', /^(\d+) \+ (\d+) = \?$/, (m) => +m[1] + +m[2]);
 check('m1-sumas-restas', /^(\d+) − (\d+) = \?$/, (m) => +m[1] - +m[2]);
 check('m2-sumas-restas', /^(\d+) \+ (\d+) = \?$/, (m) => +m[1] + +m[2]);
@@ -49,7 +70,6 @@ check('m4-division-residuo', /residuo de (\d+) ÷ (\d+)\?/, (m) => +m[1] % +m[2]
 check('m5-porcentaje', /el (\d+)% de (\d+)\?/, (m) => (+m[1] * +m[2]) / 100);
 check('m2-doble-mitad', /doble de (\d+)\?/, (m) => +m[1] * 2);
 check('m2-doble-mitad', /mitad de (\d+)\?/, (m) => +m[1] / 2);
-void num;
 
 // 3) Tarea del día: 6 preguntas, estable el mismo día, distinta otro día
 for (const g of GRADOS) {
@@ -134,6 +154,39 @@ for (const [q, g, esperado] of casos) {
   if (r[0]?.tema.id !== esperado) falla(`buscar "${q}" g${g}: primero fue ${r[0]?.tema.id}, esperado ${esperado}`);
 }
 if (buscarTemas('dinosaurios del jurásico', 3).length !== 0) falla('buscar "dinosaurios" debería no tener resultados');
+
+// 7) Modo exámenes y nivel
+for (const g of GRADOS) {
+  const t = tareaDelDia(g, '2026-11-27', undefined, 3, 12);
+  if (t.preguntas.length !== 12) falla(`tarea reforzada g${g}: ${t.preguntas.length} preguntas`);
+  if (new Set(t.preguntas.map((p) => p.enunciado)).size !== t.preguntas.length) falla(`tarea reforzada g${g}: preguntas repetidas`);
+  const ex = generarExamen(g, 'todas', crearRng(2), 3, 4);
+  if (ex.length !== PREGUNTAS_EXAMEN_GENERAL + 4) falla(`examen reforzado g${g}: ${ex.length}`);
+}
+if (leerFecha('25/02/2027') !== '2027-02-25' || leerFecha('5-3-2027') !== '2027-03-05') falla('leerFecha');
+if (leerFecha('31/02/2027') !== null || leerFecha('hola') !== null) falla('leerFecha acepta fechas falsas');
+{
+  const f = ['2027-03-01'];
+  const e = (hoy: string) => estadoExamenes(f, hoy);
+  if (e('2027-02-01').activo) falla('exámenes: no debería estar activo 28 días antes');
+  if (!e('2027-02-15').activo || e('2027-02-15').diasFaltan !== 14) falla('exámenes: día 14 antes');
+  if (e('2027-02-14').activo) falla('exámenes: 15 días antes no debe activarse');
+  if (!e('2027-03-03').enSemana) falla('exámenes: dentro de la semana');
+  if (e('2027-03-08').activo) falla('exámenes: ya terminó');
+  const d = datosVacios();
+  d.fechasExamen = f;
+  const normal = ajustes(d, '2027-01-10');
+  const previo = ajustes(d, '2027-02-20');
+  if (normal.nivel !== 2 || previo.nivel !== 3 || previo.nPractica <= normal.nPractica || previo.nTarea <= normal.nTarea) falla('ajustes de época de exámenes');
+  d.nivelFijo = 1;
+  if (ajustes(d, '2027-01-10').nivel !== 1 || ajustes(d, '2027-02-20').nivel !== 2) falla('nivel fijo');
+  const d2 = datosVacios();
+  const ses = (a: number) => ({ fecha: '2027-01-05', hora: 1, temaId: 'x', aciertos: a, total: 10, tipo: 'practica' as const });
+  d2.sesiones = [ses(10), ses(10), ses(9)];
+  if (nivelAutomatico(d2, '2027-01-06') !== 3) falla('nivel automático alto');
+  d2.sesiones = [ses(2), ses(3), ses(4)];
+  if (nivelAutomatico(d2, '2027-01-06') !== 1) falla('nivel automático bajo');
+}
 
 console.log(`${TEMAS.length} temas probados.`);
 if (errores) { console.error(`${errores} errores`); process.exit(1); }

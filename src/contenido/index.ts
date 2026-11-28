@@ -7,7 +7,9 @@ import { TEMAS_VIDA } from './vida';
 import { lecturaPorId, lecturasDe, type Lectura } from './lecturas';
 import { armar } from './ayudas';
 import { MATERIAS, type Materia, type Pregunta, type Tema } from './tipos';
-import { crearRng, hashTexto, mezclar, normalizar, type Rng } from '../util';
+import { conNivel, crearRng, hashTexto, mezclar, normalizar, type Rng } from '../util';
+
+export type Nivel = 1 | 2 | 3;
 
 export * from './tipos';
 export { LECTURAS, lecturaPorId, lecturasDe, type Lectura } from './lecturas';
@@ -29,16 +31,18 @@ export function nombreDeTema(id: string): string {
 }
 
 /** Genera hasta `n` preguntas distintas de un tema. */
-export function generarPreguntas(tema: Tema, n: number, rng: Rng): Pregunta[] {
-  const vistas = new Set<string>();
-  const out: Pregunta[] = [];
-  for (let intento = 0; intento < 60 && out.length < n; intento++) {
-    const p = tema.crear(rng);
-    if (vistas.has(p.enunciado)) continue;
-    vistas.add(p.enunciado);
-    out.push({ ...p, temaId: tema.id });
-  }
-  return out;
+export function generarPreguntas(tema: Tema, n: number, rng: Rng, nivel: Nivel = 3): Pregunta[] {
+  return conNivel(nivel, () => {
+    const vistas = new Set<string>();
+    const out: Pregunta[] = [];
+    for (let intento = 0; intento < 60 && out.length < n; intento++) {
+      const p = tema.crear(rng);
+      if (vistas.has(p.enunciado)) continue;
+      vistas.add(p.enunciado);
+      out.push({ ...p, temaId: tema.id });
+    }
+    return out;
+  });
 }
 
 /** Cuántas preguntas tiene una práctica normal. */
@@ -94,7 +98,7 @@ export const PREGUNTAS_TAREA = 7;
  * (ciencias, sociales, inglés o vida cotidiana) y 1 de repaso del tema más flojo.
  * `temaDebil` es el tema donde el niño más ha fallado (si hay uno).
  */
-export function tareaDelDia(grado: number, fecha: string, temaDebil?: string): PlanTarea {
+export function tareaDelDia(grado: number, fecha: string, temaDebil?: string, nivel: Nivel = 3, total: number = PREGUNTAS_TAREA): PlanTarea {
   const rng = crearRng(hashTexto(`${fecha}|${grado}`));
   const dia = diaDelAnio(fecha);
   const elegirTema = (m: Materia, desplazo = 0): Tema => {
@@ -105,7 +109,14 @@ export function tareaDelDia(grado: number, fecha: string, temaDebil?: string): P
   const tm = elegirTema('matematica');
   const te = elegirTema('espanol');
   const tr = elegirTema(rotante, Math.floor(dia / 4));
-  const preguntas: Pregunta[] = [...generarPreguntas(tm, 2, rng), ...generarPreguntas(te, 2, rng), ...generarPreguntas(tr, 2, rng)];
+  // 7 preguntas: 2+2+2 y 1 de repaso. Con más preguntas (época de exámenes): 3+3+3 y el resto de repaso.
+  const por = total > PREGUNTAS_TAREA ? 3 : 2;
+  const nRepaso = Math.max(1, total - por * 3);
+  const preguntas: Pregunta[] = [
+    ...generarPreguntas(tm, por, rng, nivel),
+    ...generarPreguntas(te, por, rng, nivel),
+    ...generarPreguntas(tr, por, rng, nivel),
+  ];
   const temas = [tm, te, tr];
 
   let repaso = temaDebil ? temaPorId(temaDebil) : undefined;
@@ -114,9 +125,9 @@ export function tareaDelDia(grado: number, fecha: string, temaDebil?: string): P
     repaso = otros.length ? otros[(dia + 1) % otros.length] : tm;
   }
   const ya = new Set(preguntas.map((p) => p.enunciado));
-  const extra = generarPreguntas(repaso, 5, rng).find((p) => !ya.has(p.enunciado));
-  if (extra) {
-    preguntas.push(extra);
+  const extras = generarPreguntas(repaso, nRepaso + 5, rng, nivel).filter((p) => !ya.has(p.enunciado)).slice(0, nRepaso);
+  if (extras.length) {
+    preguntas.push(...extras);
     if (!temas.includes(repaso)) temas.push(repaso);
   }
   return { titulo: 'Tarea de hoy', preguntas, temas };
@@ -131,8 +142,12 @@ export const PREGUNTAS_EXAMEN_GENERAL = 20;
  * Examen de una materia (o `todas`) para un grado: mezcla preguntas de todos
  * sus temas, sin repetir. Se corrige al final, con nota de 0 a 100.
  */
-export function generarExamen(grado: number, materia: Materia | 'todas', rng: Rng): Pregunta[] {
-  const n = materia === 'todas' ? PREGUNTAS_EXAMEN_GENERAL : PREGUNTAS_EXAMEN;
+export function generarExamen(grado: number, materia: Materia | 'todas', rng: Rng, nivel: Nivel = 3, extra = 0): Pregunta[] {
+  return conNivel(nivel, () => armarExamen(grado, materia, rng, extra));
+}
+
+function armarExamen(grado: number, materia: Materia | 'todas', rng: Rng, extra: number): Pregunta[] {
+  const n = (materia === 'todas' ? PREGUNTAS_EXAMEN_GENERAL : PREGUNTAS_EXAMEN) + extra;
   const temas = materia === 'todas' ? MATERIAS.flatMap((m) => temasDe(grado, m)) : temasDe(grado, materia);
   const vistas = new Set<string>();
   const out: Pregunta[] = [];

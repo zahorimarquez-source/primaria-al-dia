@@ -2,9 +2,10 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Barra, Boton, C, Pantalla, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos } from '../almacen';
+import type { Ajustes } from '../dificultad';
 import { EMOJI_MATERIA, MATERIAS, NOMBRE_MATERIA, PREGUNTAS_EXAMEN, PREGUNTAS_EXAMEN_GENERAL, notaExamen, type Materia } from '../contenido';
 
-export default function Examenes({ datos, fecha, onAtras, onEmpezar }: { datos: Datos; fecha: string; onAtras: () => void; onEmpezar: (m: Materia | 'todas') => void }) {
+export default function Examenes({ datos, fecha, ajustes, onAtras, onEmpezar }: { datos: Datos; fecha: string; ajustes: Ajustes; onAtras: () => void; onEmpezar: (m: Materia | 'todas') => void }) {
   const grado = datos.grado ?? 1;
   const ultima = (m: Materia | 'todas') => {
     const lista = datos.examenes.filter((e) => e.materia === m && e.grado === grado);
@@ -31,7 +32,7 @@ export default function Examenes({ datos, fecha, onAtras, onEmpezar }: { datos: 
                 <View style={{ flex: 1 }}>
                   <Text style={E.subtitulo}>{general ? 'Examen general' : `Examen de ${NOMBRE_MATERIA[m]}`}</Text>
                   <Text style={E.suave}>
-                    {general ? PREGUNTAS_EXAMEN_GENERAL : PREGUNTAS_EXAMEN} preguntas{general ? ' de todas las materias' : ''}
+                    {(general ? PREGUNTAS_EXAMEN_GENERAL : PREGUNTAS_EXAMEN) + ajustes.extraExamen} preguntas{general ? ' de todas las materias' : ''}
                   </Text>
                 </View>
                 {u ? (

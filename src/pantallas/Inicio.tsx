@@ -1,13 +1,15 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Boton, C, Pantalla, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
+import { Boton, C, Insignia, Pantalla, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos, estrellas, racha } from '../almacen';
+import { EMOJI_MATERIA, MATERIAS, NOMBRE_MATERIA, type Materia } from '../contenido';
 import Chispa, { frasesDelDia } from '../Chispa';
-import { EMOJI_MATERIA, MATERIAS, NOMBRE_MATERIA, PREGUNTAS_TAREA, type Materia } from '../contenido';
+import { NOMBRE_NIVEL, mostrarFecha, type Ajustes } from '../dificultad';
 
 interface Props {
   datos: Datos;
   tareaHecha: boolean;
+  ajustes: Ajustes;
   onTarea: () => void;
   onMateria: (m: Materia) => void;
   onBuscar: () => void;
@@ -16,85 +18,106 @@ interface Props {
   onPadres: () => void;
 }
 
-export default function Inicio({ datos, tareaHecha, onTarea, onMateria, onBuscar, onLecturas, onExamenes, onPadres }: Props) {
+const COLORES_MATERIA: [string, string][] = [
+  [C.azulClaro, C.azul],
+  [C.verdeClaro, C.verde],
+  [C.amarilloClaro, C.amarillo],
+  [C.naranjaClaro, C.naranja],
+  [C.moradoClaro, C.morado],
+  [C.turquesaClaro, C.turquesa],
+];
+
+function textoExamenes(a: Ajustes): string | null {
+  const e = a.examenes;
+  if (!e.activo) return null;
+  if (e.enSemana) return '¡Esta es la semana de exámenes! Repasa todo con calma.';
+  if (e.diasFaltan === 0) return '¡La semana de exámenes empieza hoy!';
+  return `Faltan ${e.diasFaltan} ${e.diasFaltan === 1 ? 'día' : 'días'} para la semana de exámenes${e.inicio ? ` (${mostrarFecha(e.inicio)})` : ''}.`;
+}
+
+export default function Inicio({ datos, tareaHecha, ajustes, onTarea, onMateria, onBuscar, onLecturas, onExamenes, onPadres }: Props) {
   const r = racha(datos);
+  const aviso = textoExamenes(ajustes);
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{ flex: 1 }}>
-            <Text style={E.titulo}>¡Hola, {datos.nombre}! 👋</Text>
-            <Text style={E.suave}>{nombreGrado(datos.grado ?? 1)}</Text>
+      <ScrollView contentContainerStyle={{ paddingBottom: 28 }} showsVerticalScrollIndicator={false}>
+        <View style={{ backgroundColor: C.azul, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, padding: 16, paddingBottom: 22, gap: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 26, fontWeight: '900', color: '#fff' }}>¡Hola, {datos.nombre}! 👋</Text>
+              <Text style={{ fontSize: 14, color: '#D6E0FF', fontWeight: '600' }}>{nombreGrado(datos.grado ?? 1)}</Text>
+            </View>
+            <Pressable
+              onPress={onPadres}
+              accessibilityLabel="Opciones para padres"
+              style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Text style={{ fontSize: 24 }}>⚙️</Text>
+            </Pressable>
           </View>
-          <Pressable
-            onPress={onPadres}
-            accessibilityLabel="Opciones para padres"
-            style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: C.borde, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Text style={{ fontSize: 24 }}>⚙️</Text>
-          </Pressable>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            <Insignia texto={`⭐ ${estrellas(datos)} estrellas`} />
+            <Insignia texto={`🔥 ${r} ${r === 1 ? 'día' : 'días'}`} />
+            <Insignia texto={`🎯 Nivel ${ajustes.nivel} · ${NOMBRE_NIVEL[ajustes.nivel]}`} />
+          </View>
+          <Chispa mensaje={frasesDelDia(datos.nombre, tareaHecha, r, new Date().getDate())} />
         </View>
 
-        <Chispa mensaje={frasesDelDia(datos.nombre, tareaHecha, r, new Date().getDate())} />
+        <View style={{ padding: 16, gap: 14 }}>
+          {aviso ? (
+            <Tarjeta color={C.naranjaClaro} style={{ borderColor: C.naranja }}>
+              <Text style={{ fontSize: 13, fontWeight: '800', color: C.naranja }}>📅 MODO EXÁMENES</Text>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto, marginTop: 2 }}>{aviso}</Text>
+              <Text style={[E.suave, { marginTop: 4 }]}>Hoy hay más preguntas, más opciones y un nivel más difícil para entrenar mejor.</Text>
+            </Tarjeta>
+          ) : null}
 
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Tarjeta style={{ flex: 1, alignItems: 'center' }} color={C.amarilloClaro}>
-            <Text style={{ fontSize: 28 }}>⭐</Text>
-            <Text style={{ fontSize: 24, fontWeight: '900', color: C.texto }}>{estrellas(datos)}</Text>
-            <Text style={E.suave}>estrellas</Text>
+          <Tarjeta color={tareaHecha ? C.verdeClaro : C.azulOscuro} style={{ borderColor: tareaHecha ? C.verde : C.azulOscuro }}>
+            <Text style={{ fontSize: 13, fontWeight: '800', color: tareaHecha ? C.verde : '#FFD76A' }}>{tareaHecha ? '¡LISTA!' : 'PARA HOY'}</Text>
+            <Text style={{ fontSize: 24, fontWeight: '900', color: tareaHecha ? C.texto : '#fff', marginTop: 2 }}>
+              {tareaHecha ? '✅ Tarea de hoy terminada' : '📝 Tarea de hoy'}
+            </Text>
+            <Text style={{ fontSize: 15, color: tareaHecha ? C.suave : '#D6E0FF', marginTop: 4, marginBottom: 12 }}>
+              {tareaHecha ? 'Puedes repasarla o practicar un tema.' : `${ajustes.nTarea} preguntas de varias materias. ¡Toma unos ${ajustes.nTarea > 8 ? 15 : 10} minutos!`}
+            </Text>
+            <Boton texto={tareaHecha ? 'Repasar' : 'Empezar'} tipo="suave" onPress={onTarea} />
           </Tarjeta>
-          <Tarjeta style={{ flex: 1, alignItems: 'center' }} color={C.rojoClaro}>
-            <Text style={{ fontSize: 28 }}>🔥</Text>
-            <Text style={{ fontSize: 24, fontWeight: '900', color: C.texto }}>{r}</Text>
-            <Text style={E.suave}>{r === 1 ? 'día seguido' : 'días seguidos'}</Text>
-          </Tarjeta>
-        </View>
 
-        <Tarjeta color={tareaHecha ? C.verdeClaro : C.azul} style={{ borderColor: tareaHecha ? C.verde : C.azul }}>
-          <Text style={{ fontSize: 14, fontWeight: '700', color: tareaHecha ? C.verde : '#fff' }}>{tareaHecha ? '¡LISTA!' : 'PARA HOY'}</Text>
-          <Text style={{ fontSize: 24, fontWeight: '900', color: tareaHecha ? C.texto : '#fff', marginTop: 2 }}>
-            {tareaHecha ? '✅ Tarea de hoy terminada' : '📝 Tarea de hoy'}
-          </Text>
-          <Text style={{ fontSize: 15, color: tareaHecha ? C.suave : '#E3EBFF', marginTop: 4, marginBottom: 12 }}>
-            {tareaHecha ? 'Puedes repasarla o practicar un tema.' : `${PREGUNTAS_TAREA} preguntas de varias materias. ¡Toma unos 10 minutos!`}
-          </Text>
-          <Boton texto={tareaHecha ? 'Repasar' : 'Empezar'} tipo={tareaHecha ? 'suave' : 'suave'} onPress={onTarea} />
-        </Tarjeta>
-
-        <Pressable onPress={onBuscar}>
-          <Tarjeta style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Text style={{ fontSize: 24 }}>🔎</Text>
+          <Tarjeta onPress={onBuscar} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.amarilloClaro, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 24 }}>🔎</Text>
+            </View>
             <View style={{ flex: 1 }}>
               <Text style={E.subtitulo}>¿Qué estás viendo en clase?</Text>
               <Text style={E.suave}>Escribe el tema y practica sobre él</Text>
             </View>
           </Tarjeta>
-        </Pressable>
 
-        <Text style={E.subtitulo}>Materias</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {MATERIAS.map((m, k) => (
-            <Tarjeta
-              key={m}
-              style={{ width: '48%', alignItems: 'center', paddingVertical: 20 }}
-              color={[C.azulClaro, C.verdeClaro, C.amarilloClaro, C.rojoClaro, '#EEE8FF', '#E0F5F5'][k % 6]}
-              onPress={() => onMateria(m)}
-            >
-              <Text style={{ fontSize: 40 }}>{EMOJI_MATERIA[m]}</Text>
-              <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto, marginTop: 6, textAlign: 'center' }}>{NOMBRE_MATERIA[m]}</Text>
+          <Text style={E.subtitulo}>Materias</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+            {MATERIAS.map((m, k) => {
+              const [claro, fuerte] = COLORES_MATERIA[k % 6];
+              return (
+                <Tarjeta key={m} style={{ width: '47.5%', alignItems: 'center', paddingVertical: 18 }} onPress={() => onMateria(m)}>
+                  <View style={{ width: 68, height: 68, borderRadius: 34, backgroundColor: claro, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: fuerte }}>
+                    <Text style={{ fontSize: 34 }}>{EMOJI_MATERIA[m]}</Text>
+                  </View>
+                  <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto, marginTop: 10, textAlign: 'center' }}>{NOMBRE_MATERIA[m]}</Text>
+                </Tarjeta>
+              );
+            })}
+          </View>
+
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <Tarjeta style={{ flex: 1, alignItems: 'center', paddingVertical: 18 }} color={C.moradoClaro} onPress={onLecturas}>
+              <Text style={{ fontSize: 36 }}>📚</Text>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto, marginTop: 4 }}>Lecturas</Text>
             </Tarjeta>
-          ))}
-        </View>
-
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Tarjeta style={{ flex: 1, alignItems: 'center', paddingVertical: 20 }} onPress={onLecturas}>
-            <Text style={{ fontSize: 36 }}>📚</Text>
-            <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto, marginTop: 4 }}>Lecturas</Text>
-          </Tarjeta>
-          <Tarjeta style={{ flex: 1, alignItems: 'center', paddingVertical: 20 }} onPress={onExamenes}>
-            <Text style={{ fontSize: 36 }}>📝</Text>
-            <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto, marginTop: 4 }}>Exámenes</Text>
-          </Tarjeta>
+            <Tarjeta style={{ flex: 1, alignItems: 'center', paddingVertical: 18 }} color={C.naranjaClaro} onPress={onExamenes}>
+              <Text style={{ fontSize: 36 }}>🎓</Text>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto, marginTop: 4 }}>Exámenes</Text>
+            </Tarjeta>
+          </View>
         </View>
       </ScrollView>
     </Pantalla>

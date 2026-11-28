@@ -53,3 +53,8 @@ Android solo deja instalar una versión nueva encima de la anterior si las dos e
 3. El alias de la llave es `primaria`.
 
 **La llave nunca debe subirse al repositorio** (`.gitignore` ya bloquea `.p12` y `.jks`). Guarda una copia en un lugar seguro: si se pierde, hay que desinstalar la app para poder instalar una con otra llave.
+
+## Niveles y época de exámenes
+
+- Tres niveles de dificultad por grado (1 fácil, 2 medio, 3 difícil): cambian cuántas opciones hay (3, 4 o hasta 5) y qué tan grandes son los números. Se eligen en automático según los aciertos recientes o los fija el padre en ⚙️.
+- En ⚙️ el padre anota el primer día de cada semana de exámenes. Desde 14 días antes la app sube un nivel y agrega preguntas a la práctica (12), la tarea (12) y los exámenes (+4).

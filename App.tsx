@@ -5,7 +5,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Datos, Sesion, cargar, datosVacios, guardar, temaMasDebil } from './src/almacen';
 import {
   NOMBRE_MATERIA,
-  PREGUNTAS_POR_PRACTICA,
   generarExamen,
   generarPreguntas,
   preguntasDeLectura,
@@ -17,6 +16,7 @@ import {
   type Tema,
 } from './src/contenido';
 import { crearRng, fechaClave, rngAleatorio } from './src/util';
+import { ajustes } from './src/dificultad';
 import { C } from './src/ui';
 import Bienvenida from './src/pantallas/Bienvenida';
 import Inicio from './src/pantallas/Inicio';
@@ -78,14 +78,16 @@ export default function App() {
 
   const hoy = fechaClave();
   const grado = datos?.grado ?? 1;
+  const aj = useMemo(() => (datos ? ajustes(datos, hoy) : null), [datos, hoy]);
   const plan = useMemo(
-    () => (datos?.grado ? tareaDelDia(datos.grado, hoy, temaMasDebil(datos, hoy)) : null),
-    // La tarea solo debe cambiar con el día o el grado; el tema débil se calcula con datos de días anteriores.
+    () => (datos?.grado && aj ? tareaDelDia(datos.grado, hoy, temaMasDebil(datos, hoy), aj.nivel, aj.nTarea) : null),
+    // La tarea solo debe cambiar con el día, el grado o los ajustes; el tema débil y el nivel automático
+    // se calculan con datos de días anteriores, así no cambian mientras el niño la hace.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [datos?.grado, hoy],
+    [datos?.grado, hoy, aj?.nivel, aj?.nTarea],
   );
 
-  if (!datos) return <View style={{ flex: 1, backgroundColor: C.fondo }} />;
+  if (!datos || !aj) return <View style={{ flex: 1, backgroundColor: C.fondo }} />;
 
   const nueva = (r: Omit<Extract<Ruta, { n: 'practica' }>, 'n' | 'clave'>, reemplaza = false) => {
     const ruta: Ruta = { n: 'practica', clave: ++contador.current, ...r };
@@ -93,7 +95,7 @@ export default function App() {
   };
 
   const practicarTema = (t: Tema, reemplaza = false) =>
-    nueva({ titulo: t.nombre, preguntas: generarPreguntas(t, PREGUNTAS_POR_PRACTICA, rngAleatorio()), modo: 'practica', tema: t }, reemplaza);
+    nueva({ titulo: t.nombre, preguntas: generarPreguntas(t, aj.nPractica, rngAleatorio(), aj.nivel), modo: 'practica', tema: t }, reemplaza);
 
   const empezarTarea = () => plan && nueva({ titulo: plan.titulo, preguntas: plan.preguntas, modo: 'tarea' });
 
@@ -101,7 +103,7 @@ export default function App() {
     nueva(
       {
         titulo: m === 'todas' ? 'Examen general' : `Examen de ${NOMBRE_MATERIA[m]}`,
-        preguntas: generarExamen(grado, m, crearRng(semillaExamen(hoy, grado, m, datos.examenes.filter((e) => e.fecha === hoy && e.grado === grado && e.materia === m).length))),
+        preguntas: generarExamen(grado, m, crearRng(semillaExamen(hoy, grado, m, datos.examenes.filter((e) => e.fecha === hoy && e.grado === grado && e.materia === m).length)), aj.nivel, aj.extraExamen),
         modo: 'examen',
         materiaExamen: m,
       },
@@ -150,6 +152,7 @@ export default function App() {
       <Inicio
         datos={datos}
         tareaHecha={datos.tareasHechas.includes(hoy)}
+        ajustes={aj}
         onTarea={empezarTarea}
         onMateria={(m) => ir({ n: 'materia', materia: m })}
         onBuscar={() => ir({ n: 'buscar' })}
@@ -184,7 +187,7 @@ export default function App() {
       />
     );
   } else if (ruta.n === 'examenes') {
-    pantalla = <Examenes datos={datos} fecha={hoy} onAtras={volver} onEmpezar={(m) => empezarExamen(m)} />;
+    pantalla = <Examenes datos={datos} fecha={hoy} ajustes={aj} onAtras={volver} onEmpezar={(m) => empezarExamen(m)} />;
   } else if (ruta.n === 'padres') {
     pantalla = (
       <Padres

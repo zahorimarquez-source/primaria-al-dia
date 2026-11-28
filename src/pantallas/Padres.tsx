@@ -3,6 +3,8 @@ import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-nativ
 import { Barra, Boton, C, Pantalla, Progreso, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos, PIN_INICIAL, actividadUltimosDias, estrellas, racha, resumenPorTema } from '../almacen';
 import { GRADOS, NOMBRE_MATERIA, nombreDeTema, notaExamen } from '../contenido';
+import { DIAS_PREVIOS, NOMBRE_NIVEL, ajustes as calcularAjustes, leerFecha, mostrarFecha } from '../dificultad';
+import { fechaClave } from '../util';
 
 const DIAS = ['D', 'L', 'K', 'M', 'J', 'V', 'S'];
 
@@ -56,6 +58,7 @@ export default function Padres({
   const [ok, setOk] = useState(false);
   const [nuevoPin, setNuevoPin] = useState('');
   const [nombre, setNombre] = useState(datos.nombre);
+  const [fechaTexto, setFechaTexto] = useState('');
 
   if (!ok) return <Pin pinCorrecto={datos.pin} onOk={() => setOk(true)} onAtras={onAtras} />;
 
@@ -70,6 +73,14 @@ export default function Padres({
   const ultimas = [...sesiones].sort((a, b) => b.hora - a.hora).slice(0, 8);
   const sinResultado = datos.busquedas.filter((b) => !b.encontrado);
   const sinResultadoUnicos = [...new Set(sinResultado.map((b) => b.texto.toLowerCase()))];
+
+  const aj = calcularAjustes(datos, fechaClave());
+  const agregarFecha = () => {
+    const f = leerFecha(fechaTexto);
+    if (!f) return Alert.alert('Fecha no válida', 'Escríbela así: día/mes/año. Por ejemplo: 25/02/2027');
+    if (!datos.fechasExamen.includes(f)) onCambiar({ fechasExamen: [...datos.fechasExamen, f].sort() });
+    setFechaTexto('');
+  };
 
   const guardarPin = () => {
     if (nuevoPin.length !== 5) return Alert.alert('La clave debe tener 5 números.');
@@ -190,6 +201,49 @@ export default function Padres({
               {b.fecha} · “{b.texto}” {b.encontrado ? '✔' : '✖ sin resultado'}
             </Text>
           ))}
+        </Tarjeta>
+
+        <Tarjeta>
+          <Text style={E.subtitulo}>🎯 Dificultad</Text>
+          <Text style={[E.suave, { marginTop: 4 }]}>
+            Hoy se usa el nivel {aj.nivel} ({NOMBRE_NIVEL[aj.nivel]}){aj.examenes.activo ? ' — reforzado por la época de exámenes' : ''}. En automático sube o baja según los aciertos de los últimos días.
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+            {([null, 1, 2, 3] as const).map((n) => {
+              const activo = datos.nivelFijo === n;
+              return (
+                <Pressable key={String(n)} onPress={() => onCambiar({ nivelFijo: n })} style={{ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: activo ? C.azul : C.azulClaro }}>
+                  <Text style={{ fontWeight: '800', color: activo ? '#fff' : C.azul }}>{n === null ? 'Automático' : `${n} · ${NOMBRE_NIVEL[n]}`}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Tarjeta>
+
+        <Tarjeta>
+          <Text style={E.subtitulo}>📅 Semanas de exámenes</Text>
+          <Text style={[E.suave, { marginTop: 4 }]}>
+            Escribe el primer día de cada semana de exámenes del colegio. {DIAS_PREVIOS} días antes, la app sube un nivel de dificultad y agrega más preguntas.
+          </Text>
+          {datos.fechasExamen.map((f) => (
+            <View key={f} style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 8 }}>
+              <Text style={[E.texto, { flex: 1 }]}>• Desde el {mostrarFecha(f)}</Text>
+              <Pressable onPress={() => onCambiar({ fechasExamen: datos.fechasExamen.filter((x) => x !== f) })} style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 10, backgroundColor: C.rojoClaro }}>
+                <Text style={{ color: C.rojo, fontWeight: '800' }}>Quitar</Text>
+              </Pressable>
+            </View>
+          ))}
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+            <TextInput
+              value={fechaTexto}
+              onChangeText={setFechaTexto}
+              placeholder="día/mes/año  (25/02/2027)"
+              keyboardType="numbers-and-punctuation"
+              maxLength={10}
+              style={{ flex: 1, backgroundColor: C.fondo, borderRadius: 12, borderWidth: 1, borderColor: C.borde, padding: 10, fontSize: 16, color: C.texto }}
+            />
+            <Boton texto="Agregar" tipo="suave" style={{ paddingVertical: 10 }} onPress={agregarFecha} />
+          </View>
         </Tarjeta>
 
         <Tarjeta>

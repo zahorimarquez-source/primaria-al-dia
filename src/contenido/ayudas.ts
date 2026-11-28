@@ -1,4 +1,4 @@
-import { Rng, elegir, mezclar, mcd } from '../util';
+import { Rng, elegir, mezclar, mcd, obtenerNivel } from '../util';
 import type { PreguntaBase } from './tipos';
 
 /** Arma una pregunta: mezcla las opciones y calcula el índice correcto. */
@@ -9,7 +9,10 @@ export function armar(
   distractores: string[],
   explicacion: string,
 ): PreguntaBase {
-  const unicos = Array.from(new Set(distractores.filter((d) => d !== correcta))).slice(0, 3);
+  // Nivel 1: 3 opciones · nivel 2: 4 opciones · nivel 3: hasta 5 opciones (si hay distractores).
+  const maxD = obtenerNivel() + 1;
+  const todos = Array.from(new Set(distractores.filter((d) => d !== correcta)));
+  const unicos = (todos.length > maxD ? mezclar(rng, todos) : todos).slice(0, maxD);
   if (unicos.length < 1) throw new Error('Faltan distractores: ' + enunciado);
   const opciones = mezclar(rng, [correcta, ...unicos]);
   return { enunciado, opciones, correcta: opciones.indexOf(correcta), explicacion };
