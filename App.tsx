@@ -153,7 +153,7 @@ export default function App() {
   let pantalla: React.ReactNode;
 
   if (datos.grado === null || !datos.nombre) {
-    pantalla = <Bienvenida onListo={(nombre, g) => actualizar((d) => ({ ...d, nombre, grado: g }))} />;
+    pantalla = <Bienvenida onListo={(nombre, g, genero) => actualizar((d) => ({ ...d, nombre, grado: g, genero }))} />;
   } else if (ruta.n === 'inicio') {
     pantalla = (
       <Inicio
@@ -223,6 +223,7 @@ export default function App() {
         aciertos={r.aciertos}
         total={r.total}
         examen={r.modo === 'examen'}
+        genero={datos.genero}
         fallos={r.fallos}
         onRepetir={r.modo === 'examen' && r.materiaExamen ? () => empezarExamen(r.materiaExamen as Materia | 'todas', true) : r.tema ? () => practicarTema(r.tema as Tema, true) : undefined}
         onInicio={alInicio}
