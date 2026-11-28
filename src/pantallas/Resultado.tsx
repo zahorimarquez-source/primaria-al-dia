@@ -3,12 +3,14 @@ import { Animated, ScrollView, Text, View } from 'react-native';
 import { Boton, C, Pantalla, Tarjeta, estilosComunes as E } from '../ui';
 import type { Respuesta } from './Practica';
 import Chispa, { frasePorNota } from '../Chispa';
+import type { Genero } from '../genero';
 
 export default function Resultado({
   titulo,
   aciertos,
   total,
   examen,
+  genero = null,
   fallos,
   onRepetir,
   onInicio,
@@ -17,6 +19,7 @@ export default function Resultado({
   aciertos: number;
   total: number;
   examen?: boolean;
+  genero?: Genero;
   fallos?: Respuesta[];
   onRepetir?: () => void;
   onInicio: () => void;
@@ -58,7 +61,7 @@ export default function Resultado({
         )}
         <Text style={[E.texto, { textAlign: 'center' }]}>{mensaje}</Text>
         <View style={{ alignSelf: 'stretch' }}>
-          <Chispa mensaje={frasePorNota(pct)} />
+          <Chispa mensaje={frasePorNota(pct, genero)} />
         </View>
 
         {fallos && fallos.length > 0 ? (

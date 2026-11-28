@@ -5,6 +5,7 @@ import { Datos, PIN_INICIAL, actividadUltimosDias, estrellas, racha, resumenPorT
 import { GRADOS, NOMBRE_MATERIA, nombreDeTema, notaExamen } from '../contenido';
 import { DIAS_PREVIOS, NOMBRE_NIVEL, ajustes as calcularAjustes, leerFecha, mostrarFecha } from '../dificultad';
 import { fechaClave } from '../util';
+import { elEstudiante } from '../genero';
 
 const DIAS = ['D', 'L', 'K', 'M', 'J', 'V', 'S'];
 
@@ -222,7 +223,7 @@ export default function Padres({
 
         <Tarjeta>
           <Text style={E.subtitulo}>🎯 Meta semanal</Text>
-          <Text style={[E.suave, { marginTop: 4 }]}>¿Cuántos días a la semana debe practicar el niño?</Text>
+          <Text style={[E.suave, { marginTop: 4 }]}>¿Cuántos días a la semana debe practicar {elEstudiante(datos.genero)}?</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
             {[3, 4, 5, 6, 7].map((n) => (
               <Pressable key={n} onPress={() => onCambiar({ metaSemanal: n })} style={{ paddingVertical: 10, paddingHorizontal: 16, borderRadius: 12, backgroundColor: datos.metaSemanal === n ? C.azul : C.azulClaro }}>
@@ -265,6 +266,15 @@ export default function Padres({
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
             <TextInput value={nombre} onChangeText={setNombre} maxLength={20} style={{ flex: 1, backgroundColor: C.fondo, borderRadius: 12, borderWidth: 1, borderColor: C.borde, padding: 10, fontSize: 16, color: C.texto }} />
             <Boton texto="Guardar" tipo="suave" style={{ paddingVertical: 10 }} onPress={() => nombre.trim() && onCambiar({ nombre: nombre.trim() })} />
+          </View>
+
+          <Text style={[E.texto, { marginTop: 14, fontWeight: '700' }]}>Se dirige a</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+            {([['nina', '👧 Una niña'], ['nino', '👦 Un niño'], [null, 'Sin especificar']] as const).map(([v, t]) => (
+              <Pressable key={String(v)} onPress={() => onCambiar({ genero: v })} style={{ paddingVertical: 10, paddingHorizontal: 16, borderRadius: 12, backgroundColor: datos.genero === v ? C.azul : C.azulClaro }}>
+                <Text style={{ fontWeight: '800', color: datos.genero === v ? '#fff' : C.azul }}>{t}</Text>
+              </Pressable>
+            ))}
           </View>
 
           <Text style={[E.texto, { marginTop: 14, fontWeight: '700' }]}>Grado</Text>

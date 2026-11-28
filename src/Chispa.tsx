@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, Text, View } from 'react-native';
 import { C } from './ui';
+import { campeon, tranquilo, type Genero } from './genero';
 
 /** Chispa, la perrita mascota de la app: acompaña al niño con mensajes cortos. */
 export default function Chispa({ mensaje, tamano = 84 }: { mensaje: string; tamano?: number }) {
@@ -25,9 +26,9 @@ export function frasesDelDia(nombre: string, tareaHecha: boolean, racha: number,
   return f[dia % f.length];
 }
 
-export function frasePorNota(pct: number): string {
-  if (pct >= 0.9) return '¡Guau, guau! ¡Eres un campeón! 🏆';
+export function frasePorNota(pct: number, g: Genero = null): string {
+  if (pct >= 0.9) return campeon(g);
   if (pct >= 0.7) return '¡Muy bien! Chispa mueve la colita de alegría. 🐶';
   if (pct >= 0.4) return '¡Buen intento! Repasemos juntos lo que falló.';
-  return 'Tranquilo, yo también me equivoco. ¡Intentemos otra vez! 💪';
+  return tranquilo(g);
 }

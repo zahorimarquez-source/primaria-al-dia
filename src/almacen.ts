@@ -28,6 +28,8 @@ export interface Busqueda {
 
 export interface Datos {
   nombre: string;
+  /** Para dirigirse a la niña o al niño con las palabras correctas (null = lenguaje neutro). */
+  genero: 'nina' | 'nino' | null;
   grado: number | null;
   pin: string;
   sesiones: Sesion[];
@@ -40,7 +42,7 @@ export interface Datos {
   fechasExamen: string[];
   /** Insignias cuyo aviso de "¡nueva insignia!" ya se mostró. */
   insigniasVistas: string[];
-  /** Días de práctica que el niño se propone cada semana (3 a 7). */
+  /** Días de práctica que la persona se propone cada semana (3 a 7). */
   metaSemanal: number;
 }
 
@@ -49,6 +51,7 @@ const CLAVE = 'primaria-al-dia/v1';
 
 export const datosVacios = (): Datos => ({
   nombre: '',
+  genero: null,
   grado: null,
   pin: PIN_INICIAL,
   sesiones: [],
