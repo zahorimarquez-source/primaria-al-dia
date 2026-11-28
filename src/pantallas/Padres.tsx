@@ -221,6 +221,18 @@ export default function Padres({
         </Tarjeta>
 
         <Tarjeta>
+          <Text style={E.subtitulo}>🎯 Meta semanal</Text>
+          <Text style={[E.suave, { marginTop: 4 }]}>¿Cuántos días a la semana debe practicar el niño?</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+            {[3, 4, 5, 6, 7].map((n) => (
+              <Pressable key={n} onPress={() => onCambiar({ metaSemanal: n })} style={{ paddingVertical: 10, paddingHorizontal: 16, borderRadius: 12, backgroundColor: datos.metaSemanal === n ? C.azul : C.azulClaro }}>
+                <Text style={{ fontWeight: '800', color: datos.metaSemanal === n ? '#fff' : C.azul }}>{n} días</Text>
+              </Pressable>
+            ))}
+          </View>
+        </Tarjeta>
+
+        <Tarjeta>
           <Text style={E.subtitulo}>📅 Semanas de exámenes</Text>
           <Text style={[E.suave, { marginTop: 4 }]}>
             Escribe el primer día de cada semana de exámenes del colegio. {DIAS_PREVIOS} días antes, la app sube un nivel de dificultad y agrega más preguntas.

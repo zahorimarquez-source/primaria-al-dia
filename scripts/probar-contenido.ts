@@ -2,6 +2,8 @@ import { TEMAS, GRADOS, MATERIAS, LECTURAS, LECCIONES, generarPreguntas, generar
 import { conNivel, crearRng } from '../src/util';
 import { ajustes, estadoExamenes, leerFecha, nivelAutomatico } from '../src/dificultad';
 import { datosVacios } from '../src/almacen';
+import { EXTRAS } from '../src/contenido/extras';
+import { INSIGNIAS, diasDeLaSemana, insigniasGanadas, insigniasNuevas, lunesDe, mejorRacha } from '../src/logros';
 
 let errores = 0;
 const falla = (msg: string) => { errores++; console.error('✗', msg); };
@@ -155,6 +157,34 @@ for (const [q, g, esperado] of casos) {
 }
 if (buscarTemas('dinosaurios del jurásico', 3).length !== 0) falla('buscar "dinosaurios" debería no tener resultados');
 
+// 8) Preguntas adicionales: temas existentes, sin enunciados repetidos ni respuestas contradictorias
+for (const [id, lista] of Object.entries(EXTRAS)) {
+  const t = TEMAS.find((x) => x.id === id);
+  if (!t) { falla(`extras: el tema ${id} no existe`); continue; }
+  const vistos = new Set<string>();
+  for (const it of lista) {
+    if (vistos.has(it.p)) falla(`extras ${id}: enunciado repetido — ${it.p}`);
+    vistos.add(it.p);
+    if (it.x.length < 2) falla(`extras ${id}: pocos distractores — ${it.p}`);
+    if (it.x.includes(it.c)) falla(`extras ${id}: la correcta está entre los distractores — ${it.p}`);
+  }
+  const rng = crearRng(777);
+  const respuesta = new Map<string, { ok: Set<string>; mal: Set<string> }>();
+  const originales = new Set<string>();
+  for (let k = 0; k < 600; k++) {
+    const p = t.crear(rng);
+    const v = respuesta.get(p.enunciado) ?? { ok: new Set<string>(), mal: new Set<string>() };
+    p.opciones.forEach((o, n) => (n === p.correcta ? v.ok : v.mal).add(o));
+    for (const o of v.ok) if (v.mal.has(o)) falla(`extras ${id}: "${o}" es correcta e incorrecta a la vez en "${p.enunciado}"`);
+    respuesta.set(p.enunciado, v);
+    if (!lista.some((it) => it.p === p.enunciado)) originales.add(p.enunciado);
+  }
+  if (respuesta.size < lista.length) falla(`extras ${id}: solo salieron ${respuesta.size} preguntas distintas`);
+  for (const o of originales) if (lista.some((it) => it.p === o)) falla(`extras ${id}: repite una del banco original — ${o}`);
+}
+const totalPreguntas = Object.values(EXTRAS).reduce((a, l) => a + l.length, 0);
+console.log(`${totalPreguntas} preguntas adicionales revisadas.`);
+
 // 7) Modo exámenes y nivel
 for (const g of GRADOS) {
   const t = tareaDelDia(g, '2026-11-27', undefined, 3, 12);
@@ -186,6 +216,24 @@ if (leerFecha('31/02/2027') !== null || leerFecha('hola') !== null) falla('leerF
   if (nivelAutomatico(d2, '2027-01-06') !== 3) falla('nivel automático alto');
   d2.sesiones = [ses(2), ses(3), ses(4)];
   if (nivelAutomatico(d2, '2027-01-06') !== 1) falla('nivel automático bajo');
+}
+
+// 9) Insignias y meta semanal
+if (lunesDe('2026-11-29') !== '2026-11-23' || lunesDe('2026-11-23') !== '2026-11-23' || lunesDe('2026-11-27') !== '2026-11-23') falla('lunesDe');
+{
+  const d = datosVacios();
+  if (insigniasGanadas(d).length !== 0) falla('insignias sin actividad');
+  const s1 = (fecha: string, a = 5) => ({ fecha, hora: 1, temaId: 'm1-sumas-restas', aciertos: a, total: 10, tipo: 'practica' as const });
+  d.sesiones = ['2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-27'].map((f) => s1(f));
+  if (mejorRacha(d) !== 4) falla(`mejorRacha ${mejorRacha(d)}`);
+  if (diasDeLaSemana(d, '2026-11-27') !== 4) falla(`diasDeLaSemana ${diasDeLaSemana(d, '2026-11-27')}`);
+  const ids = insigniasGanadas(d).map((i) => i.id);
+  if (!ids.includes('primer-paso') || !ids.includes('racha-3') || ids.includes('racha-7')) falla('insignias de racha');
+  d.insigniasVistas = ['primer-paso'];
+  if (insigniasNuevas(d).some((i) => i.id === 'primer-paso')) falla('insignia ya vista aparece como nueva');
+  d.metaSemanal = 4;
+  if (!insigniasGanadas(d).some((i) => i.id === 'meta-semana')) falla('meta semanal cumplida');
+  if (new Set(INSIGNIAS.map((i) => i.id)).size !== INSIGNIAS.length) falla('ids de insignias repetidos');
 }
 
 console.log(`${TEMAS.length} temas probados.`);

@@ -5,7 +5,8 @@ import { TEMAS_SOCIALES } from './sociales';
 import { TEMAS_INGLES } from './ingles';
 import { TEMAS_VIDA } from './vida';
 import { lecturaPorId, lecturasDe, type Lectura } from './lecturas';
-import { armar } from './ayudas';
+import { armar, type ItemBanco } from './ayudas';
+import { EXTRAS } from './extras';
 import { MATERIAS, type Materia, type Pregunta, type Tema } from './tipos';
 import { conNivel, crearRng, hashTexto, mezclar, normalizar, type Rng } from '../util';
 
@@ -15,7 +16,26 @@ export * from './tipos';
 export { LECTURAS, lecturaPorId, lecturasDe, type Lectura } from './lecturas';
 export { leccionDe, LECCIONES, type Leccion } from './lecciones';
 
-export const TEMAS: Tema[] = [...TEMAS_MATEMATICA, ...TEMAS_ESPANOL, ...TEMAS_CIENCIAS, ...TEMAS_SOCIALES, ...TEMAS_INGLES, ...TEMAS_VIDA];
+/** Cuántas preguntas fijas tiene el banco original de cada tema (para repartir bien con las adicionales). */
+const BASE_BANCO = 6;
+
+/** Suma las preguntas adicionales al generador del tema, en proporción al tamaño de cada grupo. */
+function conExtras(t: Tema): Tema {
+  const extra: ItemBanco[] | undefined = EXTRAS[t.id];
+  if (!extra?.length) return t;
+  const original = t.crear;
+  const pExtra = extra.length / (extra.length + BASE_BANCO);
+  return {
+    ...t,
+    crear: (rng) => {
+      if (rng() >= pExtra) return original(rng);
+      const it = extra[Math.floor(rng() * extra.length)];
+      return armar(rng, it.p, it.c, it.x, it.e);
+    },
+  };
+}
+
+export const TEMAS: Tema[] = [...TEMAS_MATEMATICA, ...TEMAS_ESPANOL, ...TEMAS_CIENCIAS, ...TEMAS_SOCIALES, ...TEMAS_INGLES, ...TEMAS_VIDA].map(conExtras);
 
 export const GRADOS = [1, 2, 3, 4, 5, 6] as const;
 
