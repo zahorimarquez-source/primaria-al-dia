@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import { BackHandler, Image, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Datos, Sesion, cargar, datosVacios, guardar, temaMasDebil } from './src/almacen';
@@ -89,7 +89,12 @@ export default function App() {
     [datos?.grado, hoy, aj?.nivel, aj?.nTarea],
   );
 
-  if (!datos || !aj) return <View style={{ flex: 1, backgroundColor: C.fondo }} />;
+  if (!datos || !aj)
+    return (
+      <View style={{ flex: 1, backgroundColor: '#35b6a7', alignItems: 'center', justifyContent: 'center' }}>
+        <Image source={require('./assets/splash.png')} style={{ width: 220, height: 220 }} resizeMode="contain" />
+      </View>
+    );
 
   const nueva = (r: Omit<Extract<Ruta, { n: 'practica' }>, 'n' | 'clave'>, reemplaza = false) => {
     const ruta: Ruta = { n: 'practica', clave: ++contador.current, ...r };
