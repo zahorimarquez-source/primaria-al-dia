@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { Barra, Boton, C, Pantalla, Progreso, Tarjeta, estilosComunes as E } from '../ui';
 import type { Pregunta } from '../contenido';
 
@@ -33,6 +33,11 @@ export default function Practica({
   const p = preguntas[i];
   const ultima = i === preguntas.length - 1;
   const respondida = elegida !== null;
+  const aparecer = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    aparecer.setValue(0);
+    Animated.timing(aparecer, { toValue: 1, duration: 220, useNativeDriver: true }).start();
+  }, [i, aparecer]);
 
   const elegir = (k: number) => {
     if (respondida) return;
@@ -57,11 +62,13 @@ export default function Practica({
         </Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+        <Animated.View style={{ opacity: aparecer, transform: [{ translateY: aparecer.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }], gap: 12 }}>
         <Tarjeta>
           <Text style={{ fontSize: 22, fontWeight: '800', color: C.texto, lineHeight: 30 }}>{p.enunciado}</Text>
         </Tarjeta>
 
         {p.opciones.map((o, k) => {
+          const letra = String.fromCharCode(65 + k);
           let fondo = '#fff';
           let borde = C.borde;
           let marca = '';
@@ -91,14 +98,19 @@ export default function Practica({
                 borderColor: borde,
                 borderWidth: 2,
                 borderRadius: 16,
-                padding: 16,
+                padding: 14,
                 opacity: pressed && !respondida ? 0.8 : 1,
               })}
             >
-              <Text style={{ fontSize: 20, fontWeight: '700', color: C.texto }}>
-                {o}
-                {marca}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: borde === C.borde ? C.azulClaro : borde, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontWeight: '900', color: borde === C.borde ? C.azul : '#fff' }}>{letra}</Text>
+                </View>
+                <Text style={{ flex: 1, fontSize: 20, fontWeight: '700', color: C.texto }}>
+                  {o}
+                  {marca}
+                </Text>
+              </View>
             </Pressable>
           );
         })}
@@ -111,6 +123,7 @@ export default function Practica({
         ) : null}
 
         {respondida ? <Boton texto={ultima ? (examen ? 'Entregar examen' : 'Ver resultado') : 'Siguiente'} onPress={siguiente} /> : null}
+        </Animated.View>
       </ScrollView>
     </Pantalla>
   );

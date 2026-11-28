@@ -1,5 +1,5 @@
-import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, ScrollView, Text, View } from 'react-native';
 import { Boton, C, Pantalla, Tarjeta, estilosComunes as E } from '../ui';
 import type { Respuesta } from './Practica';
 import Chispa, { frasePorNota } from '../Chispa';
@@ -22,19 +22,26 @@ export default function Resultado({
   onInicio: () => void;
 }) {
   const pct = total ? aciertos / total : 0;
+  const saltos = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
   const nota = Math.round(pct * 100);
   const estrellas = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : pct >= 0.4 ? 1 : 0;
   const mensaje =
     pct >= 0.9 ? '¡Excelente trabajo!' : pct >= 0.7 ? '¡Muy bien, sigue así!' : pct >= 0.4 ? '¡Buen intento! Con un poco más de práctica lo logras.' : 'No te preocupes, practicar es la mejor forma de aprender.';
+  useEffect(() => {
+    Animated.stagger(
+      250,
+      saltos.map((v) => Animated.spring(v, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true })),
+    ).start();
+  }, [saltos]);
   return (
     <Pantalla>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, alignItems: 'center' }}>
         <Text style={{ fontSize: 14, color: C.suave, fontWeight: '700' }}>{titulo.toUpperCase()}</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {[1, 2, 3].map((n) => (
-            <Text key={n} style={{ fontSize: 56, opacity: n <= estrellas ? 1 : 0.2 }}>
+            <Animated.Text key={n} style={{ fontSize: 56, opacity: n <= estrellas ? 1 : 0.2, transform: [{ scale: saltos[n - 1].interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }] }}>
               ⭐
-            </Text>
+            </Animated.Text>
           ))}
         </View>
         {examen ? (

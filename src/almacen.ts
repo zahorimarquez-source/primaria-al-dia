@@ -34,6 +34,10 @@ export interface Datos {
   tareasHechas: string[];
   busquedas: Busqueda[];
   examenes: RegistroExamen[];
+  /** Nivel fijado por el padre (1 a 3); null = automático según los aciertos. */
+  nivelFijo: 1 | 2 | 3 | null;
+  /** Primer día (AAAA-MM-DD) de cada semana de exámenes del colegio. */
+  fechasExamen: string[];
 }
 
 export const PIN_INICIAL = '11111';
@@ -47,6 +51,8 @@ export const datosVacios = (): Datos => ({
   tareasHechas: [],
   busquedas: [],
   examenes: [],
+  nivelFijo: null,
+  fechasExamen: [],
 });
 
 export async function cargar(): Promise<Datos> {

@@ -22,8 +22,32 @@ export function crearRng(semilla: number): Rng {
 
 export const rngAleatorio = (): Rng => crearRng((Math.random() * 4294967296) >>> 0);
 
-export const entero = (rng: Rng, min: number, max: number): number =>
-  Math.floor(rng() * (max - min + 1)) + min;
+/**
+ * Nivel de dificultad con el que se están generando preguntas ahora mismo.
+ * 3 = el más difícil (rangos completos del grado); 1 = el más fácil.
+ */
+let nivelActual: 1 | 2 | 3 = 3;
+export const fijarNivel = (n: 1 | 2 | 3): void => {
+  nivelActual = n;
+};
+export const obtenerNivel = (): 1 | 2 | 3 => nivelActual;
+
+/** Ejecuta `f` generando con un nivel y vuelve siempre al nivel 3 al terminar. */
+export function conNivel<T>(n: 1 | 2 | 3, f: () => T): T {
+  const antes = nivelActual;
+  nivelActual = n;
+  try {
+    return f();
+  } finally {
+    nivelActual = antes;
+  }
+}
+
+export const entero = (rng: Rng, min: number, max: number): number => {
+  // En niveles fáciles los números llegan menos lejos (nunca más allá del grado).
+  if (nivelActual < 3 && max - min >= 6) max = min + Math.max(3, Math.round((max - min) * (nivelActual === 1 ? 0.5 : 0.75)));
+  return Math.floor(rng() * (max - min + 1)) + min;
+};
 
 export function elegir<T>(rng: Rng, a: readonly T[]): T {
   return a[Math.floor(rng() * a.length)];

@@ -3,7 +3,13 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle, type StyleProp } fro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const C = {
-  fondo: '#F4F7FF',
+  fondo: '#F3F6FF',
+  azulOscuro: '#2747B8',
+  turquesa: '#35B6A7',
+  turquesaClaro: '#DDF4F0',
+  moradoClaro: '#ECE8FF',
+  naranja: '#F28C38',
+  naranjaClaro: '#FFE9D3',
   tarjeta: '#FFFFFF',
   texto: '#1F2A44',
   suave: '#6B7694',
@@ -83,7 +89,8 @@ export function Boton({
     <Pressable
       onPress={onPress}
       disabled={deshabilitado}
-      style={({ pressed }) => [s.boton, { backgroundColor: fondo, opacity: deshabilitado ? 0.4 : pressed ? 0.85 : 1 }, style]}
+      android_ripple={{ color: 'rgba(255,255,255,0.25)', borderless: false }}
+      style={({ pressed }) => [s.boton, { backgroundColor: fondo, opacity: deshabilitado ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}
     >
       <Text style={[s.botonTexto, { color }]}>{texto}</Text>
     </Pressable>
@@ -98,6 +105,15 @@ export function Progreso({ valor, color = C.azul }: { valor: number; color?: str
   );
 }
 
+/** Cápsula pequeña de información (nivel, estrellas…). */
+export function Insignia({ texto, fondo = 'rgba(255,255,255,0.22)', color = '#fff' }: { texto: string; fondo?: string; color?: string }) {
+  return (
+    <View style={{ backgroundColor: fondo, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
+      <Text style={{ color, fontWeight: '800', fontSize: 14 }}>{texto}</Text>
+    </View>
+  );
+}
+
 export const nombreGrado = (g: number): string => `${g}.º grado`;
 
 const s = StyleSheet.create({
@@ -105,11 +121,11 @@ const s = StyleSheet.create({
   barraTitulo: { flex: 1, textAlign: 'center', fontSize: 20, fontWeight: '800', color: C.texto },
   botonIcono: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.tarjeta, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.borde },
   iconoTexto: { fontSize: 22, color: C.texto },
-  tarjeta: { backgroundColor: C.tarjeta, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: C.borde },
-  boton: { borderRadius: 16, paddingVertical: 16, paddingHorizontal: 20, alignItems: 'center' },
+  tarjeta: { backgroundColor: C.tarjeta, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: 'rgba(31,42,68,0.06)', shadowColor: '#1F2A44', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
+  boton: { borderRadius: 18, paddingVertical: 16, paddingHorizontal: 20, alignItems: 'center', shadowColor: '#1F2A44', shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   botonTexto: { fontSize: 18, fontWeight: '800' },
-  progresoFondo: { height: 12, borderRadius: 6, backgroundColor: C.borde, overflow: 'hidden' },
-  progresoRelleno: { height: 12, borderRadius: 6 },
+  progresoFondo: { height: 14, borderRadius: 7, backgroundColor: '#E4E9F7', overflow: 'hidden' },
+  progresoRelleno: { height: 14, borderRadius: 7 },
 });
 
 export const estilosComunes = StyleSheet.create({
