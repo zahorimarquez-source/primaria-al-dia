@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Barra, Boton, C, Pantalla, Progreso, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos, PIN_INICIAL, actividadUltimosDias, estrellas, racha, resumenPorTema } from '../almacen';
-import { GRADOS, temaPorId } from '../contenido';
+import { GRADOS, NOMBRE_MATERIA, nombreDeTema, notaExamen } from '../contenido';
 
 const DIAS = ['D', 'L', 'K', 'M', 'J', 'V', 'S'];
 
@@ -126,7 +126,7 @@ export default function Padres({
             <Text style={E.subtitulo}>Temas para reforzar</Text>
             {reforzar.map((r) => (
               <Text key={r.temaId} style={[E.texto, { marginTop: 4 }]}>
-                • {temaPorId(r.temaId)?.nombre ?? r.temaId} ({r.porcentaje}% de acierto)
+                • {nombreDeTema(r.temaId)} ({r.porcentaje}% de acierto)
               </Text>
             ))}
             <Text style={[E.suave, { marginTop: 6 }]}>La tarea de hoy incluye un repaso del tema más flojo.</Text>
@@ -139,7 +139,7 @@ export default function Padres({
           {porTema.map((r) => (
             <View key={r.temaId} style={{ marginTop: 10, gap: 4 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={[E.texto, { flex: 1 }]}>{temaPorId(r.temaId)?.nombre ?? r.temaId}</Text>
+                <Text style={[E.texto, { flex: 1 }]}>{nombreDeTema(r.temaId)}</Text>
                 <Text style={{ fontWeight: '800', color: r.porcentaje >= 70 ? C.verde : C.rojo }}>{r.porcentaje}%</Text>
               </View>
               <Progreso valor={r.porcentaje / 100} color={r.porcentaje >= 70 ? C.verde : C.amarillo} />
@@ -151,12 +151,28 @@ export default function Padres({
         </Tarjeta>
 
         <Tarjeta>
+          <Text style={E.subtitulo}>Exámenes</Text>
+          {datos.examenes.length === 0 ? <Text style={[E.suave, { marginTop: 6 }]}>Aún no ha hecho exámenes.</Text> : null}
+          {[...datos.examenes].reverse().slice(0, 8).map((e, k) => {
+            const nota = notaExamen(e.aciertos, e.total);
+            return (
+              <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+                <Text style={[E.texto, { flex: 1 }]}>
+                  {e.fecha} · {e.materia === 'todas' ? 'General' : NOMBRE_MATERIA[e.materia]} ({e.grado}.º)
+                </Text>
+                <Text style={{ fontWeight: '900', color: nota >= 70 ? C.verde : C.rojo }}>{nota}</Text>
+              </View>
+            );
+          })}
+        </Tarjeta>
+
+        <Tarjeta>
           <Text style={E.subtitulo}>Últimas prácticas</Text>
           {ultimas.length === 0 ? <Text style={[E.suave, { marginTop: 6 }]}>Aún no hay prácticas.</Text> : null}
           {ultimas.map((s, k) => (
             <Text key={k} style={[E.texto, { marginTop: 6 }]}>
-              {s.fecha} · {s.tipo === 'tarea' ? '📝 ' : ''}
-              {temaPorId(s.temaId)?.nombre ?? s.temaId}: {s.aciertos}/{s.total}
+              {s.fecha} · {s.tipo === 'tarea' ? '📝 ' : s.tipo === 'examen' ? '🎓 ' : s.tipo === 'lectura' ? '📚 ' : ''}
+              {nombreDeTema(s.temaId)}: {s.aciertos}/{s.total}
             </Text>
           ))}
         </Tarjeta>

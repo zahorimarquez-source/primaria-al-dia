@@ -3,24 +3,44 @@ import { BackHandler, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Datos, Sesion, cargar, datosVacios, guardar, temaMasDebil } from './src/almacen';
-import { PREGUNTAS_POR_PRACTICA, generarPreguntas, tareaDelDia, type Materia, type Pregunta, type Tema } from './src/contenido';
+import {
+  NOMBRE_MATERIA,
+  PREGUNTAS_POR_PRACTICA,
+  generarExamen,
+  generarPreguntas,
+  preguntasDeLectura,
+  tareaDelDia,
+  type Lectura,
+  type Materia,
+  type Pregunta,
+  type Tema,
+} from './src/contenido';
 import { fechaClave, rngAleatorio } from './src/util';
 import { C } from './src/ui';
 import Bienvenida from './src/pantallas/Bienvenida';
 import Inicio from './src/pantallas/Inicio';
 import MateriaPantalla from './src/pantallas/Materia';
+import TemaPantalla from './src/pantallas/TemaPantalla';
 import Practica, { type Respuesta } from './src/pantallas/Practica';
 import Resultado from './src/pantallas/Resultado';
 import Buscar from './src/pantallas/Buscar';
 import Padres from './src/pantallas/Padres';
+import Examenes from './src/pantallas/Examenes';
+import { LeerLectura, ListaLecturas } from './src/pantallas/Lecturas';
+
+type Modo = 'practica' | 'tarea' | 'examen' | 'lectura';
 
 type Ruta =
   | { n: 'inicio' }
   | { n: 'materia'; materia: Materia }
+  | { n: 'tema'; tema: Tema }
   | { n: 'buscar' }
   | { n: 'padres' }
-  | { n: 'practica'; clave: number; titulo: string; preguntas: Pregunta[]; tipo: 'practica' | 'tarea'; tema?: Tema }
-  | { n: 'resultado'; titulo: string; aciertos: number; total: number; tipo: 'practica' | 'tarea'; tema?: Tema };
+  | { n: 'lecturas' }
+  | { n: 'lectura'; lectura: Lectura }
+  | { n: 'examenes' }
+  | { n: 'practica'; clave: number; titulo: string; preguntas: Pregunta[]; modo: Modo; tema?: Tema; materiaExamen?: Materia | 'todas' }
+  | { n: 'resultado'; titulo: string; aciertos: number; total: number; modo: Modo; tema?: Tema; materiaExamen?: Materia | 'todas'; fallos: Respuesta[] };
 
 export default function App() {
   const [datos, setDatos] = useState<Datos | null>(null);
@@ -66,24 +86,28 @@ export default function App() {
 
   if (!datos) return <View style={{ flex: 1, backgroundColor: C.fondo }} />;
 
-  const nuevaPractica = (t: Tema, reemplaza = false) => {
-    const ruta: Ruta = {
-      n: 'practica',
-      clave: ++contador.current,
-      titulo: t.nombre,
-      preguntas: generarPreguntas(t, PREGUNTAS_POR_PRACTICA, rngAleatorio()),
-      tipo: 'practica',
-      tema: t,
-    };
+  const nueva = (r: Omit<Extract<Ruta, { n: 'practica' }>, 'n' | 'clave'>, reemplaza = false) => {
+    const ruta: Ruta = { n: 'practica', clave: ++contador.current, ...r };
     reemplaza ? reemplazar(ruta) : ir(ruta);
   };
 
-  const empezarTarea = () => {
-    if (!plan) return;
-    ir({ n: 'practica', clave: ++contador.current, titulo: plan.titulo, preguntas: plan.preguntas, tipo: 'tarea' });
-  };
+  const practicarTema = (t: Tema, reemplaza = false) =>
+    nueva({ titulo: t.nombre, preguntas: generarPreguntas(t, PREGUNTAS_POR_PRACTICA, rngAleatorio()), modo: 'practica', tema: t }, reemplaza);
 
-  const terminar = (r: Ruta & { n: 'practica' }, respuestas: Respuesta[]) => {
+  const empezarTarea = () => plan && nueva({ titulo: plan.titulo, preguntas: plan.preguntas, modo: 'tarea' });
+
+  const empezarExamen = (m: Materia | 'todas', reemplaza = false) =>
+    nueva(
+      {
+        titulo: m === 'todas' ? 'Examen general' : `Examen de ${NOMBRE_MATERIA[m]}`,
+        preguntas: generarExamen(grado, m, rngAleatorio()),
+        modo: 'examen',
+        materiaExamen: m,
+      },
+      reemplaza,
+    );
+
+  const terminar = (r: Extract<Ruta, { n: 'practica' }>, respuestas: Respuesta[]) => {
     const porTema = new Map<string, { a: number; t: number }>();
     for (const x of respuestas) {
       const v = porTema.get(x.temaId) ?? { a: 0, t: 0 };
@@ -92,19 +116,26 @@ export default function App() {
       porTema.set(x.temaId, v);
     }
     const hora = Date.now();
-    const nuevas: Sesion[] = [...porTema].map(([temaId, v]) => ({ fecha: hoy, hora, temaId, aciertos: v.a, total: v.t, tipo: r.tipo }));
+    const nuevas: Sesion[] = [...porTema].map(([temaId, v]) => ({ fecha: hoy, hora, temaId, aciertos: v.a, total: v.t, tipo: r.modo }));
+    const aciertos = respuestas.filter((x) => x.acerto).length;
     actualizar((d) => ({
       ...d,
       sesiones: [...d.sesiones, ...nuevas],
-      tareasHechas: r.tipo === 'tarea' && !d.tareasHechas.includes(hoy) ? [...d.tareasHechas, hoy] : d.tareasHechas,
+      tareasHechas: r.modo === 'tarea' && !d.tareasHechas.includes(hoy) ? [...d.tareasHechas, hoy] : d.tareasHechas,
+      examenes:
+        r.modo === 'examen' && r.materiaExamen
+          ? [...d.examenes, { fecha: hoy, hora, materia: r.materiaExamen, grado, aciertos, total: respuestas.length }]
+          : d.examenes,
     }));
     reemplazar({
       n: 'resultado',
       titulo: r.titulo,
-      aciertos: respuestas.filter((x) => x.acerto).length,
+      aciertos,
       total: respuestas.length,
-      tipo: r.tipo,
+      modo: r.modo,
       tema: r.tema,
+      materiaExamen: r.materiaExamen,
+      fallos: r.modo === 'examen' ? respuestas.filter((x) => !x.acerto) : [],
     });
   };
 
@@ -121,22 +152,38 @@ export default function App() {
         onTarea={empezarTarea}
         onMateria={(m) => ir({ n: 'materia', materia: m })}
         onBuscar={() => ir({ n: 'buscar' })}
+        onLecturas={() => ir({ n: 'lecturas' })}
+        onExamenes={() => ir({ n: 'examenes' })}
         onPadres={() => ir({ n: 'padres' })}
       />
     );
   } else if (ruta.n === 'materia') {
-    pantalla = <MateriaPantalla datos={datos} materia={ruta.materia} onAtras={volver} onTema={(t) => nuevaPractica(t)} />;
+    pantalla = <MateriaPantalla datos={datos} materia={ruta.materia} onAtras={volver} onTema={(t) => ir({ n: 'tema', tema: t })} />;
+  } else if (ruta.n === 'tema') {
+    pantalla = <TemaPantalla datos={datos} tema={ruta.tema} onAtras={volver} onPracticar={() => practicarTema(ruta.tema)} />;
   } else if (ruta.n === 'buscar') {
     pantalla = (
       <Buscar
         grado={grado}
         onAtras={volver}
-        onTema={(t) => nuevaPractica(t)}
+        onTema={(t) => ir({ n: 'tema', tema: t })}
         onRegistrar={(texto, encontrado) =>
           actualizar((d) => ({ ...d, busquedas: [...d.busquedas, { texto, fecha: hoy, encontrado }].slice(-100) }))
         }
       />
     );
+  } else if (ruta.n === 'lecturas') {
+    pantalla = <ListaLecturas datos={datos} onAtras={volver} onLectura={(l) => ir({ n: 'lectura', lectura: l })} />;
+  } else if (ruta.n === 'lectura') {
+    pantalla = (
+      <LeerLectura
+        lectura={ruta.lectura}
+        onAtras={volver}
+        onResponder={() => nueva({ titulo: ruta.lectura.titulo, preguntas: preguntasDeLectura(ruta.lectura, rngAleatorio()), modo: 'lectura' })}
+      />
+    );
+  } else if (ruta.n === 'examenes') {
+    pantalla = <Examenes datos={datos} onAtras={volver} onEmpezar={(m) => empezarExamen(m)} />;
   } else if (ruta.n === 'padres') {
     pantalla = (
       <Padres
@@ -144,21 +191,25 @@ export default function App() {
         onAtras={volver}
         onCambiar={(parcial) => actualizar((d) => ({ ...d, ...parcial }))}
         onBorrar={() => {
-          actualizar((d) => ({ ...d, sesiones: [], tareasHechas: [], busquedas: [] }));
+          actualizar((d) => ({ ...d, sesiones: [], tareasHechas: [], busquedas: [], examenes: [] }));
           alInicio();
         }}
       />
     );
   } else if (ruta.n === 'practica') {
-    pantalla = <Practica key={ruta.clave} titulo={ruta.titulo} preguntas={ruta.preguntas} onSalir={volver} onTerminar={(r) => terminar(ruta, r)} />;
+    pantalla = (
+      <Practica key={ruta.clave} titulo={ruta.titulo} preguntas={ruta.preguntas} examen={ruta.modo === 'examen'} onSalir={volver} onTerminar={(r) => terminar(ruta, r)} />
+    );
   } else {
-    const t = ruta.tema;
+    const r = ruta;
     pantalla = (
       <Resultado
-        titulo={ruta.titulo}
-        aciertos={ruta.aciertos}
-        total={ruta.total}
-        onRepetir={t ? () => nuevaPractica(t, true) : undefined}
+        titulo={r.titulo}
+        aciertos={r.aciertos}
+        total={r.total}
+        examen={r.modo === 'examen'}
+        fallos={r.fallos}
+        onRepetir={r.modo === 'examen' && r.materiaExamen ? () => empezarExamen(r.materiaExamen as Materia | 'todas', true) : r.tema ? () => practicarTema(r.tema as Tema, true) : undefined}
         onInicio={alInicio}
       />
     );

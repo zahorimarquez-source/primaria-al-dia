@@ -1,4 +1,4 @@
-import { TEMAS, GRADOS, generarPreguntas, tareaDelDia, buscarTemas, PREGUNTAS_POR_PRACTICA } from '../src/contenido';
+import { TEMAS, GRADOS, MATERIAS, LECTURAS, LECCIONES, generarPreguntas, generarExamen, preguntasDeLectura, tareaDelDia, buscarTemas, temasDe, PREGUNTAS_POR_PRACTICA, PREGUNTAS_TAREA, PREGUNTAS_EXAMEN, PREGUNTAS_EXAMEN_GENERAL } from '../src/contenido';
 import { crearRng } from '../src/util';
 
 let errores = 0;
@@ -56,10 +56,41 @@ for (const g of GRADOS) {
   const a = tareaDelDia(g, '2026-11-27');
   const b = tareaDelDia(g, '2026-11-27');
   const c = tareaDelDia(g, '2026-11-28');
-  if (a.preguntas.length !== 6) falla(`tarea g${g}: ${a.preguntas.length} preguntas`);
+  if (a.preguntas.length !== PREGUNTAS_TAREA) falla(`tarea g${g}: ${a.preguntas.length} preguntas`);
   if (JSON.stringify(a.preguntas) !== JSON.stringify(b.preguntas)) falla(`tarea g${g}: no es estable`);
   if (JSON.stringify(a.preguntas) === JSON.stringify(c.preguntas)) falla(`tarea g${g}: igual al día siguiente`);
   if (new Set(a.preguntas.map((p) => p.enunciado)).size !== a.preguntas.length) falla(`tarea g${g}: repetidas`);
+}
+
+
+// 3b) Cada grado tiene todas las materias, y cada tema tiene lección
+for (const g of GRADOS) for (const m of MATERIAS) if (temasDe(g, m).length < 2) falla(`g${g} ${m}: menos de 2 temas`);
+for (const t of TEMAS) {
+  const l = LECCIONES[t.id];
+  if (!l) { falla(`${t.id}: sin lección`); continue; }
+  if (l.resumen.length < 30 || l.puntos.length < 3 || l.practica.length < 15) falla(`${t.id}: lección incompleta`);
+}
+for (const id of Object.keys(LECCIONES)) if (!TEMAS.some((t) => t.id === id)) falla(`lección huérfana: ${id}`);
+
+// 3c) Lecturas: 2 por grado, 4 preguntas válidas
+for (const g of GRADOS) if (LECTURAS.filter((l) => l.grado === g).length < 2) falla(`g${g}: menos de 2 lecturas`);
+for (const l of LECTURAS) {
+  const ps = preguntasDeLectura(l, crearRng(7));
+  if (ps.length !== 4) falla(`${l.id}: ${ps.length} preguntas`);
+  for (const p of ps) {
+    if (new Set(p.opciones).size !== p.opciones.length || p.opciones.length < 3) falla(`${l.id}: opciones raras`);
+    if (!p.opciones[p.correcta]) falla(`${l.id}: índice inválido`);
+  }
+}
+
+// 3d) Exámenes: tamaño correcto, sin repetidas
+for (const g of GRADOS) {
+  for (const m of [...MATERIAS, 'todas' as const]) {
+    const ex = generarExamen(g, m, crearRng(5));
+    const esperado = m === 'todas' ? PREGUNTAS_EXAMEN_GENERAL : PREGUNTAS_EXAMEN;
+    if (ex.length < esperado - 2) falla(`examen g${g} ${m}: solo ${ex.length} preguntas`);
+    if (new Set(ex.map((p) => p.enunciado)).size !== ex.length) falla(`examen g${g} ${m}: repetidas`);
+  }
 }
 
 // 4) Buscador
@@ -73,6 +104,11 @@ const casos: [string, number, string][] = [
   ['sumar', 1, 'm1-sumas-restas'],
   ['b y v', 5, 'e5-b-v'],
   ['area', 5, 'm5-area'],
+  ['volcanes', 5, 'c5-sismos'],
+  ['provincias', 3, 's3-provincias'],
+  ['juan santamaria', 6, 's6-campana'],
+  ['ingles pasado', 4, 'i4-pasado'],
+  ['sistema solar', 2, 'c2-sistema-solar'],
 ];
 for (const [q, g, esperado] of casos) {
   const r = buscarTemas(q, g);

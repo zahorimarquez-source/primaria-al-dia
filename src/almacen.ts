@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fechaClave } from './util';
+import type { Materia } from './contenido/tipos';
 
 export interface Sesion {
   fecha: string; // AAAA-MM-DD
@@ -7,7 +8,16 @@ export interface Sesion {
   temaId: string;
   aciertos: number;
   total: number;
-  tipo: 'practica' | 'tarea';
+  tipo: 'practica' | 'tarea' | 'examen' | 'lectura';
+}
+
+export interface RegistroExamen {
+  fecha: string;
+  hora: number;
+  materia: Materia | 'todas';
+  grado: number;
+  aciertos: number;
+  total: number;
 }
 
 export interface Busqueda {
@@ -23,6 +33,7 @@ export interface Datos {
   sesiones: Sesion[];
   tareasHechas: string[];
   busquedas: Busqueda[];
+  examenes: RegistroExamen[];
 }
 
 export const PIN_INICIAL = '11111';
@@ -35,6 +46,7 @@ export const datosVacios = (): Datos => ({
   sesiones: [],
   tareasHechas: [],
   busquedas: [],
+  examenes: [],
 });
 
 export async function cargar(): Promise<Datos> {
