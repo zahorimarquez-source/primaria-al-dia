@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Boton, C, Pantalla, Tarjeta, estilosComunes as E } from '../ui';
 import type { Respuesta } from './Practica';
+import Chispa, { frasePorNota } from '../Chispa';
 
 export default function Resultado({
   titulo,
@@ -49,6 +50,9 @@ export default function Resultado({
           </Text>
         )}
         <Text style={[E.texto, { textAlign: 'center' }]}>{mensaje}</Text>
+        <View style={{ alignSelf: 'stretch' }}>
+          <Chispa mensaje={frasePorNota(pct)} />
+        </View>
 
         {fallos && fallos.length > 0 ? (
           <View style={{ alignSelf: 'stretch', gap: 10 }}>
