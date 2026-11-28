@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Boton, C, Pantalla, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos, estrellas, racha } from '../almacen';
-import type { Materia } from '../contenido';
+import { EMOJI_MATERIA, MATERIAS, NOMBRE_MATERIA, PREGUNTAS_TAREA, type Materia } from '../contenido';
 
 interface Props {
   datos: Datos;
@@ -10,10 +10,12 @@ interface Props {
   onTarea: () => void;
   onMateria: (m: Materia) => void;
   onBuscar: () => void;
+  onLecturas: () => void;
+  onExamenes: () => void;
   onPadres: () => void;
 }
 
-export default function Inicio({ datos, tareaHecha, onTarea, onMateria, onBuscar, onPadres }: Props) {
+export default function Inicio({ datos, tareaHecha, onTarea, onMateria, onBuscar, onLecturas, onExamenes, onPadres }: Props) {
   const r = racha(datos);
   return (
     <Pantalla>
@@ -51,7 +53,7 @@ export default function Inicio({ datos, tareaHecha, onTarea, onMateria, onBuscar
             {tareaHecha ? '✅ Tarea de hoy terminada' : '📝 Tarea de hoy'}
           </Text>
           <Text style={{ fontSize: 15, color: tareaHecha ? C.suave : '#E3EBFF', marginTop: 4, marginBottom: 12 }}>
-            {tareaHecha ? 'Puedes repasarla o practicar un tema.' : '6 preguntas de matemática y español. ¡Toma unos 10 minutos!'}
+            {tareaHecha ? 'Puedes repasarla o practicar un tema.' : `${PREGUNTAS_TAREA} preguntas de varias materias. ¡Toma unos 10 minutos!`}
           </Text>
           <Boton texto={tareaHecha ? 'Repasar' : 'Empezar'} tipo={tareaHecha ? 'suave' : 'suave'} onPress={onTarea} />
         </Tarjeta>
@@ -67,14 +69,28 @@ export default function Inicio({ datos, tareaHecha, onTarea, onMateria, onBuscar
         </Pressable>
 
         <Text style={E.subtitulo}>Materias</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {MATERIAS.map((m, k) => (
+            <Tarjeta
+              key={m}
+              style={{ width: '48%', alignItems: 'center', paddingVertical: 20 }}
+              color={[C.azulClaro, C.verdeClaro, C.amarilloClaro, C.rojoClaro, '#EEE8FF'][k % 5]}
+              onPress={() => onMateria(m)}
+            >
+              <Text style={{ fontSize: 40 }}>{EMOJI_MATERIA[m]}</Text>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto, marginTop: 6, textAlign: 'center' }}>{NOMBRE_MATERIA[m]}</Text>
+            </Tarjeta>
+          ))}
+        </View>
+
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Tarjeta style={{ flex: 1, alignItems: 'center', paddingVertical: 24 }} color={C.azulClaro} onPress={() => onMateria('matematica')}>
-            <Text style={{ fontSize: 44 }}>🧮</Text>
-            <Text style={{ fontSize: 18, fontWeight: '800', color: C.texto, marginTop: 6 }}>Matemática</Text>
+          <Tarjeta style={{ flex: 1, alignItems: 'center', paddingVertical: 20 }} onPress={onLecturas}>
+            <Text style={{ fontSize: 36 }}>📚</Text>
+            <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto, marginTop: 4 }}>Lecturas</Text>
           </Tarjeta>
-          <Tarjeta style={{ flex: 1, alignItems: 'center', paddingVertical: 24 }} color={C.verdeClaro} onPress={() => onMateria('espanol')}>
-            <Text style={{ fontSize: 44 }}>📖</Text>
-            <Text style={{ fontSize: 18, fontWeight: '800', color: C.texto, marginTop: 6 }}>Español</Text>
+          <Tarjeta style={{ flex: 1, alignItems: 'center', paddingVertical: 20 }} onPress={onExamenes}>
+            <Text style={{ fontSize: 36 }}>📝</Text>
+            <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto, marginTop: 4 }}>Exámenes</Text>
           </Tarjeta>
         </View>
       </ScrollView>

@@ -1,11 +1,18 @@
 import { TEMAS_MATEMATICA } from './matematica';
 import { TEMAS_ESPANOL } from './espanol';
-import type { Materia, Pregunta, Tema } from './tipos';
-import { crearRng, hashTexto, normalizar, type Rng } from '../util';
+import { TEMAS_CIENCIAS } from './ciencias';
+import { TEMAS_SOCIALES } from './sociales';
+import { TEMAS_INGLES } from './ingles';
+import { lecturaPorId, type Lectura } from './lecturas';
+import { armar } from './ayudas';
+import { MATERIAS, type Materia, type Pregunta, type Tema } from './tipos';
+import { crearRng, hashTexto, mezclar, normalizar, type Rng } from '../util';
 
 export * from './tipos';
+export { LECTURAS, lecturaPorId, lecturasDe, type Lectura } from './lecturas';
+export { leccionDe, LECCIONES, type Leccion } from './lecciones';
 
-export const TEMAS: Tema[] = [...TEMAS_MATEMATICA, ...TEMAS_ESPANOL];
+export const TEMAS: Tema[] = [...TEMAS_MATEMATICA, ...TEMAS_ESPANOL, ...TEMAS_CIENCIAS, ...TEMAS_SOCIALES, ...TEMAS_INGLES];
 
 export const GRADOS = [1, 2, 3, 4, 5, 6] as const;
 
@@ -13,6 +20,12 @@ export const temaPorId = (id: string): Tema | undefined => TEMAS.find((t) => t.i
 
 export const temasDe = (grado: number, materia?: Materia): Tema[] =>
   TEMAS.filter((t) => t.grado === grado && (!materia || t.materia === materia));
+
+/** Nombre legible de un tema o de una lectura (para el panel de padres). */
+export function nombreDeTema(id: string): string {
+  if (id.startsWith('lectura:')) return `Lectura: ${lecturaPorId(id.slice(8))?.titulo ?? id}`;
+  return temaPorId(id)?.nombre ?? id;
+}
 
 /** Genera hasta `n` preguntas distintas de un tema. */
 export function generarPreguntas(tema: Tema, n: number, rng: Rng): Pregunta[] {
@@ -30,6 +43,13 @@ export function generarPreguntas(tema: Tema, n: number, rng: Rng): Pregunta[] {
 /** Cuántas preguntas tiene una práctica normal. */
 export const PREGUNTAS_POR_PRACTICA = 8;
 
+/* ───────────────────────── Lecturas ───────────────────────── */
+
+/** Preguntas de comprensión de una lectura, con las opciones mezcladas. */
+export function preguntasDeLectura(l: Lectura, rng: Rng): Pregunta[] {
+  return l.preguntas.map((it) => ({ ...armar(rng, it.p, it.c, it.x, it.e), temaId: `lectura:${l.id}` }));
+}
+
 /* ───────────────────────── Tarea del día ───────────────────────── */
 
 export interface PlanTarea {
@@ -43,36 +63,73 @@ function diaDelAnio(clave: string): number {
   return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
 }
 
+export const PREGUNTAS_TAREA = 7;
+
 /**
  * La tarea del día es la misma durante todo el día para un grado:
- * 3 de matemática (tema del día), 2 de español (tema del día) y 1 de repaso.
+ * 2 de matemática, 2 de español, 2 de una materia que rota cada día
+ * (ciencias, sociales o inglés) y 1 de repaso del tema más flojo.
  * `temaDebil` es el tema donde el niño más ha fallado (si hay uno).
  */
 export function tareaDelDia(grado: number, fecha: string, temaDebil?: string): PlanTarea {
   const rng = crearRng(hashTexto(`${fecha}|${grado}`));
   const dia = diaDelAnio(fecha);
-  const mates = temasDe(grado, 'matematica');
-  const espa = temasDe(grado, 'espanol');
-  const tm = mates[dia % mates.length];
-  const te = espa[dia % espa.length];
-  const preguntas: Pregunta[] = [...generarPreguntas(tm, 3, rng), ...generarPreguntas(te, 2, rng)];
-  const temas = [tm, te];
+  const elegirTema = (m: Materia, desplazo = 0): Tema => {
+    const lista = temasDe(grado, m);
+    return lista[(dia + desplazo) % lista.length];
+  };
+  const rotante: Materia = (['ciencias', 'sociales', 'ingles'] as const)[dia % 3];
+  const tm = elegirTema('matematica');
+  const te = elegirTema('espanol');
+  const tr = elegirTema(rotante, Math.floor(dia / 3));
+  const preguntas: Pregunta[] = [...generarPreguntas(tm, 2, rng), ...generarPreguntas(te, 2, rng), ...generarPreguntas(tr, 2, rng)];
+  const temas = [tm, te, tr];
 
   let repaso = temaDebil ? temaPorId(temaDebil) : undefined;
   if (!repaso || temas.includes(repaso)) {
-    const otros = mates.filter((t) => t !== tm);
+    const otros = temasDe(grado, 'matematica').filter((t) => t !== tm);
     repaso = otros.length ? otros[(dia + 1) % otros.length] : tm;
   }
-  if (repaso) {
-    const ya = new Set(preguntas.map((p) => p.enunciado));
-    const extra = generarPreguntas(repaso, 4, rng).find((p) => !ya.has(p.enunciado));
-    if (extra) {
-      preguntas.push(extra);
-      if (!temas.includes(repaso)) temas.push(repaso);
-    }
+  const ya = new Set(preguntas.map((p) => p.enunciado));
+  const extra = generarPreguntas(repaso, 5, rng).find((p) => !ya.has(p.enunciado));
+  if (extra) {
+    preguntas.push(extra);
+    if (!temas.includes(repaso)) temas.push(repaso);
   }
   return { titulo: 'Tarea de hoy', preguntas, temas };
 }
+
+/* ───────────────────────── Exámenes ───────────────────────── */
+
+export const PREGUNTAS_EXAMEN = 12;
+export const PREGUNTAS_EXAMEN_GENERAL = 20;
+
+/**
+ * Examen de una materia (o `todas`) para un grado: mezcla preguntas de todos
+ * sus temas, sin repetir. Se corrige al final, con nota de 0 a 100.
+ */
+export function generarExamen(grado: number, materia: Materia | 'todas', rng: Rng): Pregunta[] {
+  const n = materia === 'todas' ? PREGUNTAS_EXAMEN_GENERAL : PREGUNTAS_EXAMEN;
+  const temas = materia === 'todas' ? MATERIAS.flatMap((m) => temasDe(grado, m)) : temasDe(grado, materia);
+  const vistas = new Set<string>();
+  const out: Pregunta[] = [];
+  let sinProgreso = 0;
+  let i = 0;
+  while (out.length < n && sinProgreso < temas.length * 12) {
+    const t = temas[i++ % temas.length];
+    const p = t.crear(rng);
+    if (vistas.has(p.enunciado)) {
+      sinProgreso++;
+      continue;
+    }
+    sinProgreso = 0;
+    vistas.add(p.enunciado);
+    out.push({ ...p, temaId: t.id });
+  }
+  return mezclar(rng, out);
+}
+
+export const notaExamen = (aciertos: number, total: number): number => (total ? Math.round((aciertos / total) * 100) : 0);
 
 /* ───────────────────────── Buscador ───────────────────────── */
 
@@ -103,11 +160,7 @@ export function buscarTemas(texto: string, grado: number): Resultado[] {
 
   const res: Resultado[] = [];
   for (const t of TEMAS) {
-    const campos = [
-      ...t.palabras.map(normalizar),
-      normalizar(t.nombre),
-      normalizar(t.descripcion),
-    ];
+    const campos = [...t.palabras.map(normalizar), normalizar(t.nombre), normalizar(t.descripcion)];
     const bolsa = new Set(campos.flatMap((c) => c.split(' ')));
     let puntos = 0;
     for (const w of clave) {

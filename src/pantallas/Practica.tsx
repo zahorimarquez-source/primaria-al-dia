@@ -6,16 +6,24 @@ import type { Pregunta } from '../contenido';
 export interface Respuesta {
   temaId: string;
   acerto: boolean;
+  pregunta: Pregunta;
+  elegida: number;
 }
 
+/**
+ * Pantalla de preguntas. En modo examen no se dice si acertó hasta el final
+ * (como en una prueba de verdad); en los demás modos se explica cada respuesta.
+ */
 export default function Practica({
   titulo,
   preguntas,
+  examen,
   onSalir,
   onTerminar,
 }: {
   titulo: string;
   preguntas: Pregunta[];
+  examen?: boolean;
   onSalir: () => void;
   onTerminar: (r: Respuesta[]) => void;
 }) {
@@ -29,7 +37,7 @@ export default function Practica({
   const elegir = (k: number) => {
     if (respondida) return;
     setElegida(k);
-    setRespuestas((r) => [...r, { temaId: p.temaId, acerto: k === p.correcta }]);
+    setRespuestas((r) => [...r, { temaId: p.temaId, acerto: k === p.correcta, pregunta: p, elegida: k }]);
   };
 
   const siguiente = () => {
@@ -45,6 +53,7 @@ export default function Practica({
         <Progreso valor={(i + (respondida ? 1 : 0)) / preguntas.length} />
         <Text style={[E.suave, { textAlign: 'right' }]}>
           Pregunta {i + 1} de {preguntas.length}
+          {examen ? ' · Examen' : ''}
         </Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
@@ -57,7 +66,13 @@ export default function Practica({
           let borde = C.borde;
           let marca = '';
           if (respondida) {
-            if (k === p.correcta) {
+            if (examen) {
+              if (k === elegida) {
+                fondo = C.azulClaro;
+                borde = C.azul;
+                marca = ' ✔';
+              }
+            } else if (k === p.correcta) {
               fondo = C.verdeClaro;
               borde = C.verde;
               marca = ' ✅';
@@ -88,16 +103,14 @@ export default function Practica({
           );
         })}
 
-        {respondida ? (
+        {respondida && !examen ? (
           <Tarjeta color={elegida === p.correcta ? C.verdeClaro : C.amarilloClaro}>
-            <Text style={{ fontSize: 18, fontWeight: '900', color: C.texto }}>
-              {elegida === p.correcta ? '¡Muy bien! 🎉' : 'Casi. Mira cómo se resuelve:'}
-            </Text>
+            <Text style={{ fontSize: 18, fontWeight: '900', color: C.texto }}>{elegida === p.correcta ? '¡Muy bien! 🎉' : 'Casi. Mira cómo se resuelve:'}</Text>
             <Text style={{ fontSize: 16, color: C.texto, marginTop: 4, lineHeight: 22 }}>{p.explicacion}</Text>
           </Tarjeta>
         ) : null}
 
-        {respondida ? <Boton texto={ultima ? 'Ver resultado' : 'Siguiente'} onPress={siguiente} /> : null}
+        {respondida ? <Boton texto={ultima ? (examen ? 'Entregar examen' : 'Ver resultado') : 'Siguiente'} onPress={siguiente} /> : null}
       </ScrollView>
     </Pantalla>
   );
