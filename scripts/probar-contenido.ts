@@ -2,6 +2,7 @@ import { TEMAS, GRADOS, MATERIAS, LECTURAS, LECCIONES, generarPreguntas, generar
 import { conNivel, crearRng } from '../src/util';
 import { ajustes, estadoExamenes, leerFecha, nivelAutomatico } from '../src/dificultad';
 import { datosVacios } from '../src/almacen';
+import { bienvenida, campeon, tranquilo } from '../src/genero';
 import { EXTRAS } from '../src/contenido/extras';
 import { INSIGNIAS, diasDeLaSemana, insigniasGanadas, insigniasNuevas, lunesDe, mejorRacha } from '../src/logros';
 
@@ -235,6 +236,11 @@ if (lunesDe('2026-11-29') !== '2026-11-23' || lunesDe('2026-11-23') !== '2026-11
   if (!insigniasGanadas(d).some((i) => i.id === 'meta-semana')) falla('meta semanal cumplida');
   if (new Set(INSIGNIAS.map((i) => i.id)).size !== INSIGNIAS.length) falla('ids de insignias repetidos');
 }
+
+// 10) Lenguaje según niña / niño / neutro
+if (!bienvenida('nina').includes('Bienvenida') || !bienvenida('nino').includes('Bienvenido') || /Bienvenid[oa]/.test(bienvenida(null))) falla('bienvenida por género');
+if (!campeon('nina').includes('campeona') || !campeon('nino').includes('campeón') || /campe/.test(campeon(null))) falla('campeón por género');
+if (!tranquilo('nina').startsWith('Tranquila') || !tranquilo('nino').startsWith('Tranquilo') || /^Tranquil[oa]/.test(tranquilo(null))) falla('tranquilo por género');
 
 console.log(`${TEMAS.length} temas probados.`);
 if (errores) { console.error(`${errores} errores`); process.exit(1); }
