@@ -1,4 +1,5 @@
 import { item, type ItemBanco } from './ayudas';
+import { LECTURAS_EXTRA } from './lecturasExtra';
 
 export interface Lectura {
   id: string;
@@ -10,7 +11,7 @@ export interface Lectura {
 }
 
 // Textos originales escritos para esta app.
-export const LECTURAS: Lectura[] = [
+const LECTURAS_BASE: Lectura[] = [
   {
     id: 'l1-tomas',
     grado: 1,
@@ -301,6 +302,8 @@ export const LECTURAS: Lectura[] = [
     ],
   },
 ];
+
+export const LECTURAS: Lectura[] = [...LECTURAS_BASE, ...LECTURAS_EXTRA];
 
 export const lecturasDe = (grado: number): Lectura[] => LECTURAS.filter((l) => l.grado === grado);
 export const lecturaPorId = (id: string): Lectura | undefined => LECTURAS.find((l) => l.id === id);

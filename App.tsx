@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BackHandler, Image, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Datos, Sesion, cargar, datosVacios, guardar, temaMasDebil } from './src/almacen';
+import { Datos, Sesion, cargar, datosVacios, guardar, registrarErrores, temaMasDebil } from './src/almacen';
 import {
   NOMBRE_MATERIA,
   generarExamen,
@@ -10,6 +10,7 @@ import {
   preguntasDeLectura,
   semillaExamen,
   tareaDelDia,
+  temaPorId,
   type Lectura,
   type Materia,
   type Pregunta,
@@ -18,6 +19,7 @@ import {
 import { crearRng, fechaClave, rngAleatorio } from './src/util';
 import { ajustes } from './src/dificultad';
 import { C } from './src/ui';
+import { AccesorioContext } from './src/Chispa';
 import Bienvenida from './src/pantallas/Bienvenida';
 import Inicio from './src/pantallas/Inicio';
 import MateriaPantalla from './src/pantallas/Materia';
@@ -28,9 +30,10 @@ import Buscar from './src/pantallas/Buscar';
 import Padres from './src/pantallas/Padres';
 import Examenes from './src/pantallas/Examenes';
 import Logros from './src/pantallas/Logros';
+import LeccionDelDia from './src/pantallas/LeccionDelDia';
 import { LeerLectura, ListaLecturas } from './src/pantallas/Lecturas';
 
-type Modo = 'practica' | 'tarea' | 'examen' | 'lectura';
+type Modo = 'practica' | 'tarea' | 'examen' | 'lectura' | 'errores';
 
 type Ruta =
   | { n: 'inicio' }
@@ -42,6 +45,7 @@ type Ruta =
   | { n: 'lectura'; lectura: Lectura }
   | { n: 'examenes' }
   | { n: 'logros' }
+  | { n: 'leccionTarea' }
   | { n: 'practica'; clave: number; titulo: string; preguntas: Pregunta[]; modo: Modo; tema?: Tema; materiaExamen?: Materia | 'todas' }
   | { n: 'resultado'; titulo: string; aciertos: number; total: number; modo: Modo; tema?: Tema; materiaExamen?: Materia | 'todas'; fallos: Respuesta[] };
 
@@ -104,7 +108,11 @@ export default function App() {
   const practicarTema = (t: Tema, reemplaza = false) =>
     nueva({ titulo: t.nombre, preguntas: generarPreguntas(t, aj.nPractica, rngAleatorio(), aj.nivel), modo: 'practica', tema: t }, reemplaza);
 
-  const empezarTarea = () => plan && nueva({ titulo: plan.titulo, preguntas: plan.preguntas, modo: 'tarea' });
+  const erroresDelGrado = datos.errores.filter((e) => temaPorId(e.temaId)?.grado === grado);
+  const repasarErrores = () =>
+    nueva({ titulo: 'Repasar mis errores', preguntas: erroresDelGrado.slice(-10).reverse(), modo: 'errores' });
+
+  const empezarTarea = () => plan && nueva({ titulo: plan.titulo, preguntas: plan.preguntas, modo: 'tarea' }, true);
 
   const empezarExamen = (m: Materia | 'todas', reemplaza = false) =>
     nueva(
@@ -126,11 +134,12 @@ export default function App() {
       porTema.set(x.temaId, v);
     }
     const hora = Date.now();
-    const nuevas: Sesion[] = [...porTema].map(([temaId, v]) => ({ fecha: hoy, hora, temaId, aciertos: v.a, total: v.t, tipo: r.modo }));
+    const nuevas: Sesion[] = [...porTema].map(([temaId, v]) => ({ fecha: hoy, hora, temaId, aciertos: v.a, total: v.t, tipo: r.modo === 'errores' ? 'practica' : r.modo }));
     const aciertos = respuestas.filter((x) => x.acerto).length;
     actualizar((d) => ({
       ...d,
       sesiones: [...d.sesiones, ...nuevas],
+      errores: registrarErrores(d.errores, respuestas),
       tareasHechas: r.modo === 'tarea' && !d.tareasHechas.includes(hoy) ? [...d.tareasHechas, hoy] : d.tareasHechas,
       examenes:
         r.modo === 'examen' && r.materiaExamen
@@ -160,7 +169,9 @@ export default function App() {
         datos={datos}
         tareaHecha={datos.tareasHechas.includes(hoy)}
         ajustes={aj}
-        onTarea={empezarTarea}
+        onTarea={() => ir({ n: 'leccionTarea' })}
+        nErrores={erroresDelGrado.length}
+        onErrores={repasarErrores}
         onMateria={(m) => ir({ n: 'materia', materia: m })}
         onBuscar={() => ir({ n: 'buscar' })}
         onLecturas={() => ir({ n: 'lecturas' })}
@@ -197,8 +208,10 @@ export default function App() {
     );
   } else if (ruta.n === 'examenes') {
     pantalla = <Examenes datos={datos} fecha={hoy} ajustes={aj} onAtras={volver} onEmpezar={(m) => empezarExamen(m)} />;
+  } else if (ruta.n === 'leccionTarea') {
+    pantalla = plan ? <LeccionDelDia temas={plan.temas} nTarea={plan.preguntas.length} onAtras={volver} onEmpezar={empezarTarea} /> : null;
   } else if (ruta.n === 'logros') {
-    pantalla = <Logros datos={datos} hoy={hoy} onAtras={volver} />;
+    pantalla = <Logros datos={datos} hoy={hoy} onAtras={volver} onVestir={(id) => actualizar((d) => ({ ...d, accesorio: id }))} />;
   } else if (ruta.n === 'padres') {
     pantalla = (
       <Padres
@@ -206,7 +219,7 @@ export default function App() {
         onAtras={volver}
         onCambiar={(parcial) => actualizar((d) => ({ ...d, ...parcial }))}
         onBorrar={() => {
-          actualizar((d) => ({ ...d, sesiones: [], tareasHechas: [], busquedas: [], examenes: [], insigniasVistas: [] }));
+          actualizar((d) => ({ ...d, sesiones: [], tareasHechas: [], busquedas: [], examenes: [], insigniasVistas: [], errores: [] }));
           alInicio();
         }}
       />
@@ -234,7 +247,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      {pantalla}
+      <AccesorioContext.Provider value={datos.accesorio}>{pantalla}</AccesorioContext.Provider>
     </SafeAreaProvider>
   );
 }

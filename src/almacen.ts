@@ -1,3 +1,4 @@
+import type { Pregunta } from './contenido/tipos';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fechaClave } from './util';
 import type { Materia } from './contenido/tipos';
@@ -44,6 +45,10 @@ export interface Datos {
   insigniasVistas: string[];
   /** Días de práctica que la persona se propone cada semana (3 a 7). */
   metaSemanal: number;
+  /** Preguntas que falló y aún no ha acertado (máximo 40, las más recientes). */
+  errores: Pregunta[];
+  /** Accesorio que lleva puesto Chispa (null = ninguno). */
+  accesorio: string | null;
 }
 
 export const PIN_INICIAL = '11111';
@@ -62,6 +67,8 @@ export const datosVacios = (): Datos => ({
   fechasExamen: [],
   insigniasVistas: [],
   metaSemanal: 5,
+  errores: [],
+  accesorio: null,
 });
 
 export async function cargar(): Promise<Datos> {
@@ -140,4 +147,25 @@ export function actividadUltimosDias(d: Datos, dias = 7): { fecha: string; pregu
     cursor.setDate(cursor.getDate() + 1);
   }
   return out;
+}
+
+/** Máximo de preguntas falladas que se guardan para repasar. */
+export const MAX_ERRORES = 40;
+
+/**
+ * Actualiza la lista de errores con las respuestas de una sesión:
+ * lo que falló se agrega y lo que acertó se quita (así el repaso termina cuando ya lo sabe).
+ */
+export function registrarErrores(errores: Pregunta[], respuestas: { acerto: boolean; pregunta: Pregunta }[], soloQuitar = false): Pregunta[] {
+  const acertadas = new Set(respuestas.filter((r) => r.acerto).map((r) => r.pregunta.enunciado));
+  let lista = errores.filter((e) => !acertadas.has(e.enunciado));
+  if (!soloQuitar) {
+    const ya = new Set(lista.map((e) => e.enunciado));
+    for (const r of respuestas) {
+      if (r.acerto || acertadas.has(r.pregunta.enunciado) || ya.has(r.pregunta.enunciado)) continue;
+      ya.add(r.pregunta.enunciado);
+      lista.push(r.pregunta);
+    }
+  }
+  return lista.slice(-MAX_ERRORES);
 }

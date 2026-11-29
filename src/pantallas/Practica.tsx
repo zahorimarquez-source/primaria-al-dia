@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { Barra, Boton, C, Pantalla, Progreso, Tarjeta, estilosComunes as E } from '../ui';
 import type { Pregunta } from '../contenido';
+import { detener, leer, textoDePregunta } from '../voz';
 
 export interface Respuesta {
   temaId: string;
@@ -33,6 +34,7 @@ export default function Practica({
   const p = preguntas[i];
   const ultima = i === preguntas.length - 1;
   const respondida = elegida !== null;
+  useEffect(() => () => detener(), []);
   const aparecer = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     aparecer.setValue(0);
@@ -46,6 +48,7 @@ export default function Practica({
   };
 
   const siguiente = () => {
+    detener();
     if (ultima) return onTerminar(respuestas);
     setI(i + 1);
     setElegida(null);
@@ -65,6 +68,13 @@ export default function Practica({
         <Animated.View style={{ opacity: aparecer, transform: [{ translateY: aparecer.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }], gap: 12 }}>
         <Tarjeta>
           <Text style={{ fontSize: 22, fontWeight: '800', color: C.texto, lineHeight: 30 }}>{p.enunciado}</Text>
+          <Pressable
+            onPress={() => leer(textoDePregunta(p.enunciado, p.opciones))}
+            accessibilityLabel="Escuchar la pregunta"
+            style={{ alignSelf: 'flex-start', marginTop: 10, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.azulClaro }}
+          >
+            <Text style={{ fontWeight: '800', color: C.azul }}>🔊 Escuchar</Text>
+          </Pressable>
         </Tarjeta>
 
         {p.opciones.map((o, k) => {

@@ -13,6 +13,8 @@ interface Props {
   tareaHecha: boolean;
   ajustes: Ajustes;
   onTarea: () => void;
+  nErrores: number;
+  onErrores: () => void;
   onMateria: (m: Materia) => void;
   onBuscar: () => void;
   onLecturas: () => void;
@@ -39,7 +41,7 @@ function textoExamenes(a: Ajustes): string | null {
   return `Faltan ${e.diasFaltan} ${e.diasFaltan === 1 ? 'día' : 'días'} para la semana de exámenes${e.inicio ? ` (${mostrarFecha(e.inicio)})` : ''}.`;
 }
 
-export default function Inicio({ datos, tareaHecha, ajustes, onTarea, onMateria, onBuscar, onLecturas, onExamenes, onLogros, onVistas, onPadres }: Props) {
+export default function Inicio({ datos, tareaHecha, ajustes, onTarea, nErrores, onErrores, onMateria, onBuscar, onLecturas, onExamenes, onLogros, onVistas, onPadres }: Props) {
   const r = racha(datos);
   const nuevas = insigniasNuevas(datos);
   const diasSemana = diasDeLaSemana(datos, fechaClave());
@@ -66,7 +68,7 @@ export default function Inicio({ datos, tareaHecha, ajustes, onTarea, onMateria,
             <Insignia texto={`🔥 ${r} ${r === 1 ? 'día' : 'días'}`} />
             <Insignia texto={`🎯 Nivel ${ajustes.nivel} · ${NOMBRE_NIVEL[ajustes.nivel]}`} />
           </View>
-          <Chispa mensaje={frasesDelDia(datos.nombre, tareaHecha, r, new Date().getDate())} />
+          <Chispa estado={tareaHecha ? 'fiesta' : 'feliz'} mensaje={frasesDelDia(datos.nombre, tareaHecha, r, new Date().getDate())} />
         </View>
 
         <View style={{ padding: 16, gap: 14 }}>
@@ -100,6 +102,18 @@ export default function Inicio({ datos, tareaHecha, ajustes, onTarea, onMateria,
             </Text>
             <Boton texto={tareaHecha ? 'Repasar' : 'Empezar'} tipo="suave" onPress={onTarea} />
           </Tarjeta>
+
+          {nErrores > 0 ? (
+            <Tarjeta onPress={onErrores} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }} color={C.rojoClaro}>
+              <Text style={{ fontSize: 32 }}>🔁</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={E.subtitulo}>Repasar mis errores</Text>
+                <Text style={E.suave}>
+                  {nErrores} {nErrores === 1 ? 'pregunta' : 'preguntas'} para volver a intentar
+                </Text>
+              </View>
+            </Tarjeta>
+          ) : null}
 
           <Tarjeta onPress={onBuscar} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.amarilloClaro, alignItems: 'center', justifyContent: 'center' }}>

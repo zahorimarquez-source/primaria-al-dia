@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, ScrollView, Text, View } from 'react-native';
 import { Boton, C, Pantalla, Tarjeta, estilosComunes as E } from '../ui';
 import type { Respuesta } from './Practica';
-import Chispa, { frasePorNota } from '../Chispa';
+import Chispa, { estadoPorNota, frasePorNota } from '../Chispa';
 import type { Genero } from '../genero';
 
 export default function Resultado({
@@ -61,7 +61,7 @@ export default function Resultado({
         )}
         <Text style={[E.texto, { textAlign: 'center' }]}>{mensaje}</Text>
         <View style={{ alignSelf: 'stretch' }}>
-          <Chispa mensaje={frasePorNota(pct, genero)} />
+          <Chispa estado={estadoPorNota(pct)} mensaje={frasePorNota(pct, genero)} />
         </View>
 
         {fallos && fallos.length > 0 ? (
