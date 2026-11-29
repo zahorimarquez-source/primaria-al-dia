@@ -1,8 +1,9 @@
 import { TEMAS, GRADOS, MATERIAS, LECTURAS, LECCIONES, generarPreguntas, generarExamen, temaDelDia, lecturaDelDia, semillaExamen, preguntasDeLectura, tareaDelDia, buscarTemas, temasDe, PREGUNTAS_POR_PRACTICA, PREGUNTAS_TAREA, PREGUNTAS_EXAMEN, PREGUNTAS_EXAMEN_GENERAL } from '../src/contenido';
 import { conNivel, crearRng } from '../src/util';
 import { ajustes, estadoExamenes, leerFecha, nivelAutomatico } from '../src/dificultad';
-import { datosVacios } from '../src/almacen';
+import { datosVacios, registrarErrores, MAX_ERRORES } from '../src/almacen';
 import { bienvenida, campeon, tranquilo } from '../src/genero';
+import { crearRespaldo, leerRespaldo } from '../src/respaldo';
 import { EXTRAS } from '../src/contenido/extras';
 import { INSIGNIAS, diasDeLaSemana, insigniasGanadas, insigniasNuevas, lunesDe, mejorRacha } from '../src/logros';
 
@@ -96,7 +97,7 @@ for (const t of TEMAS) {
 for (const id of Object.keys(LECCIONES)) if (!TEMAS.some((t) => t.id === id)) falla(`lección huérfana: ${id}`);
 
 // 3c) Lecturas: 2 por grado, 4 preguntas válidas
-for (const g of GRADOS) if (LECTURAS.filter((l) => l.grado === g).length < 3) falla(`g${g}: menos de 3 lecturas`);
+for (const g of GRADOS) if (LECTURAS.filter((l) => l.grado === g).length < 10) falla(`g${g}: menos de 10 lecturas`);
 for (const l of LECTURAS) {
   const ps = preguntasDeLectura(l, crearRng(7));
   if (ps.length !== 4) falla(`${l.id}: ${ps.length} preguntas`);
@@ -126,8 +127,8 @@ for (const g of GRADOS) {
     if (vistos.size < Math.min(2, temasDe(g, m).length)) falla(`tema del día g${g} ${m}: no rota`);
   }
   const ls = new Set<string>();
-  for (let d = 1; d <= 9; d++) ls.add(lecturaDelDia(g, `2026-12-${String(d).padStart(2, '0')}`)!.id);
-  if (ls.size < 3) falla(`lectura del día g${g}: no rota entre las 3`);
+  for (let d = 1; d <= 12; d++) ls.add(lecturaDelDia(g, `2026-12-${String(d).padStart(2, '0')}`)!.id);
+  if (ls.size < 8) falla(`lectura del día g${g}: rota poco (${ls.size})`);
   const e1 = generarExamen(g, 'matematica', crearRng(semillaExamen('2026-11-27', g, 'matematica', 0))).map((p) => p.enunciado).join('|');
   const e2 = generarExamen(g, 'matematica', crearRng(semillaExamen('2026-11-27', g, 'matematica', 0))).map((p) => p.enunciado).join('|');
   const e3 = generarExamen(g, 'matematica', crearRng(semillaExamen('2026-11-28', g, 'matematica', 0))).map((p) => p.enunciado).join('|');
@@ -241,6 +242,47 @@ if (lunesDe('2026-11-29') !== '2026-11-23' || lunesDe('2026-11-23') !== '2026-11
 if (!bienvenida('nina').includes('Bienvenida') || !bienvenida('nino').includes('Bienvenido') || /Bienvenid[oa]/.test(bienvenida(null))) falla('bienvenida por género');
 if (!campeon('nina').includes('campeona') || !campeon('nino').includes('campeón') || /campe/.test(campeon(null))) falla('campeón por género');
 if (!tranquilo('nina').startsWith('Tranquila') || !tranquilo('nino').startsWith('Tranquilo') || /^Tranquil[oa]/.test(tranquilo(null))) falla('tranquilo por género');
+
+// 13) Respaldo: ida y vuelta, sin PIN, y rechaza textos inválidos
+{
+  const d = datosVacios();
+  d.nombre = 'Ñandú'; d.grado = 4; d.pin = '12345'; d.genero = 'nina'; d.fechasExamen = ['2027-03-01']; d.metaSemanal = 6;
+  d.sesiones = [{ fecha: '2026-11-27', hora: 1, temaId: 'm4-multiplicacion', aciertos: 7, total: 8, tipo: 'practica' }];
+  const txt = crearRespaldo(d);
+  if (txt.includes('12345')) falla('el respaldo incluye el PIN');
+  const r = leerRespaldo(txt);
+  if (!r || r.nombre !== 'Ñandú' || r.grado !== 4 || r.genero !== 'nina' || r.sesiones.length !== 1 || r.metaSemanal !== 6 || r.fechasExamen[0] !== '2027-03-01') falla('respaldo ida y vuelta');
+  if (leerRespaldo('hola') !== null || leerRespaldo('CHISPA-RESPALDO-V1\n{malo') !== null || leerRespaldo('CHISPA-RESPALDO-V1\n{"nombre":3}') !== null) falla('respaldo acepta textos inválidos');
+}
+
+// 12) Lecturas: ids únicos, 4 preguntas válidas cada una
+{
+  const ids = new Set<string>();
+  for (const l of LECTURAS) {
+    if (ids.has(l.id)) falla(`lectura repetida: ${l.id}`);
+    ids.add(l.id);
+    if (l.preguntas.length !== 4) falla(`${l.id}: ${l.preguntas.length} preguntas`);
+    const enun = new Set(l.preguntas.map((q) => q.p));
+    if (enun.size !== l.preguntas.length) falla(`${l.id}: preguntas repetidas`);
+    for (const q of l.preguntas) {
+      if (q.x.includes(q.c) || q.x.length < 2) falla(`${l.id}: pregunta mal armada — ${q.p}`);
+    }
+    const ps = preguntasDeLectura(l, crearRng(4));
+    if (ps.length !== 4 || ps.some((p) => new Set(p.opciones).size !== p.opciones.length)) falla(`${l.id}: preguntas generadas inválidas`);
+  }
+}
+
+// 11) Repasar errores: se agregan los fallos y se quitan al acertar
+{
+  const ps = generarPreguntas(TEMAS[0], 6, crearRng(9));
+  const r = (i: number, acerto: boolean) => ({ acerto, pregunta: ps[i] });
+  let e = registrarErrores([], [r(0, false), r(1, true), r(2, false), r(0, false)]);
+  if (e.length !== 2) falla(`errores: esperaba 2 y hay ${e.length}`);
+  e = registrarErrores(e, [r(0, true), r(3, false)]);
+  if (e.length !== 2 || e.some((x) => x.enunciado === ps[0].enunciado)) falla('errores: acertar debe quitar la pregunta');
+  const muchos = Array.from({ length: MAX_ERRORES + 10 }, (_, k) => ({ acerto: false, pregunta: { ...ps[0], enunciado: `p${k}` } }));
+  if (registrarErrores([], muchos).length !== MAX_ERRORES) falla('errores: tope máximo');
+}
 
 console.log(`${TEMAS.length} temas probados.`);
 if (errores) { console.error(`${errores} errores`); process.exit(1); }

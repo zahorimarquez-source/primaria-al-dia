@@ -1,7 +1,8 @@
-import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Barra, Boton, C, Pantalla, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos } from '../almacen';
+import { aTextoHablado, detener, leer } from '../voz';
 import { lecturaDelDia, lecturasDe, type Lectura } from '../contenido';
 
 export function ListaLecturas({ datos, fecha, onAtras, onLectura }: { datos: Datos; fecha: string; onAtras: () => void; onLectura: (l: Lectura) => void }) {
@@ -33,7 +34,20 @@ export function ListaLecturas({ datos, fecha, onAtras, onLectura }: { datos: Dat
   );
 }
 
+function BotonVoz({ texto }: { texto: string }) {
+  return (
+    <Pressable
+      onPress={() => leer(texto)}
+      accessibilityLabel="Escuchar la lectura"
+      style={{ alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999, backgroundColor: C.azulClaro }}
+    >
+      <Text style={{ fontWeight: '800', color: C.azul, fontSize: 16 }}>🔊 Escuchar la lectura</Text>
+    </Pressable>
+  );
+}
+
 export function LeerLectura({ lectura, onAtras, onResponder }: { lectura: Lectura; onAtras: () => void; onResponder: () => void }) {
+  useEffect(() => () => detener(), []);
   return (
     <Pantalla>
       <Barra titulo="Lectura" onAtras={onAtras} />
@@ -42,6 +56,7 @@ export function LeerLectura({ lectura, onAtras, onResponder }: { lectura: Lectur
           <Text style={{ fontSize: 56 }}>{lectura.emoji}</Text>
           <Text style={[E.titulo, { textAlign: 'center', fontSize: 24 }]}>{lectura.titulo}</Text>
         </View>
+        <BotonVoz texto={`${lectura.titulo}. ${lectura.texto.map(aTextoHablado).join(' ')}`} />
         <Tarjeta>
           {lectura.texto.map((p, k) => (
             <Text key={k} style={{ fontSize: 19, lineHeight: 30, color: C.texto, marginTop: k ? 12 : 0 }}>

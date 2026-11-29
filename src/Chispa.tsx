@@ -1,13 +1,39 @@
-import React from 'react';
+import React, { createContext, useContext } from 'react';
 import { Image, Text, View } from 'react-native';
 import { C } from './ui';
 import { campeon, tranquilo, type Genero } from './genero';
 
+export type EstadoChispa = 'feliz' | 'animo' | 'fiesta';
+
+const CARAS: Record<EstadoChispa, number> = {
+  feliz: require('../assets/chispa/feliz.png'),
+  animo: require('../assets/chispa/animo.png'),
+  fiesta: require('../assets/chispa/fiesta.png'),
+};
+
+/** Accesorios que se desbloquean con estrellas (id, nombre, estrellas necesarias). */
+export const ACCESORIOS = [
+  { id: 'gafas', nombre: 'Gafas de sol', emoji: '🕶️', estrellas: 25, imagen: require('../assets/chispa/acc-gafas.png') as number },
+  { id: 'mono', nombre: 'Moño', emoji: '🎀', estrellas: 75, imagen: require('../assets/chispa/acc-mono.png') as number },
+  { id: 'bufanda', nombre: 'Bufanda', emoji: '🧣', estrellas: 150, imagen: require('../assets/chispa/acc-bufanda.png') as number },
+  { id: 'corona', nombre: 'Corona', emoji: '👑', estrellas: 300, imagen: require('../assets/chispa/acc-corona.png') as number },
+] as const;
+
+/** Accesorio que lleva puesto Chispa en toda la app (lo elige el niño en "Mis logros"). */
+export const AccesorioContext = createContext<string | null>(null);
+
+/** Estado de ánimo de Chispa según el porcentaje de aciertos. */
+export const estadoPorNota = (pct: number): EstadoChispa => (pct >= 0.8 ? 'fiesta' : pct >= 0.5 ? 'feliz' : 'animo');
+
 /** Chispa, la perrita mascota de la app: acompaña al niño con mensajes cortos. */
-export default function Chispa({ mensaje, tamano = 84 }: { mensaje: string; tamano?: number }) {
+export default function Chispa({ mensaje, tamano = 84, estado = 'feliz' }: { mensaje: string; tamano?: number; estado?: EstadoChispa }) {
+  const acc = ACCESORIOS.find((a) => a.id === useContext(AccesorioContext));
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Image source={require('../assets/adaptive-icon.png')} style={{ width: tamano, height: tamano }} accessibilityLabel="Chispa, la perrita" />
+      <View style={{ width: tamano, height: tamano }} accessibilityLabel="Chispa, la perrita">
+        <Image source={CARAS[estado]} style={{ width: tamano, height: tamano }} />
+        {acc ? <Image source={acc.imagen} style={{ position: 'absolute', width: tamano, height: tamano }} /> : null}
+      </View>
       <View style={{ flex: 1, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.borde, padding: 12 }}>
         <Text style={{ fontSize: 15, fontWeight: '700', color: C.texto }}>{mensaje}</Text>
       </View>

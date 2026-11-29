@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { Barra, Boton, C, Pantalla, Progreso, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos, PIN_INICIAL, actividadUltimosDias, estrellas, racha, resumenPorTema } from '../almacen';
 import { GRADOS, NOMBRE_MATERIA, nombreDeTema, notaExamen } from '../contenido';
 import { DIAS_PREVIOS, NOMBRE_NIVEL, ajustes as calcularAjustes, leerFecha, mostrarFecha } from '../dificultad';
 import { fechaClave } from '../util';
 import { elEstudiante } from '../genero';
+import { crearRespaldo, leerRespaldo } from '../respaldo';
 
 const DIAS = ['D', 'L', 'K', 'M', 'J', 'V', 'S'];
 
@@ -60,6 +61,7 @@ export default function Padres({
   const [nuevoPin, setNuevoPin] = useState('');
   const [nombre, setNombre] = useState(datos.nombre);
   const [fechaTexto, setFechaTexto] = useState('');
+  const [codigo, setCodigo] = useState('');
 
   if (!ok) return <Pin pinCorrecto={datos.pin} onOk={() => setOk(true)} onAtras={onAtras} />;
 
@@ -81,6 +83,25 @@ export default function Padres({
     if (!f) return Alert.alert('Fecha no válida', 'Escríbela así: día/mes/año. Por ejemplo: 25/02/2027');
     if (!datos.fechasExamen.includes(f)) onCambiar({ fechasExamen: [...datos.fechasExamen, f].sort() });
     setFechaTexto('');
+  };
+
+  const compartirRespaldo = () => {
+    Share.share({ message: crearRespaldo(datos), title: 'Respaldo de Chispa' }).catch(() => Alert.alert('No se pudo compartir', 'Inténtalo de nuevo.'));
+  };
+  const restaurar = () => {
+    const r = leerRespaldo(codigo);
+    if (!r) return Alert.alert('Respaldo no válido', 'Pega el texto completo del respaldo, empezando por CHISPA-RESPALDO-V1.');
+    Alert.alert('¿Restaurar el respaldo?', 'Se reemplaza el progreso actual por el del respaldo. Tu PIN no cambia.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Restaurar',
+        onPress: () => {
+          onCambiar({ ...r, errores: [] });
+          setCodigo('');
+          Alert.alert('Listo', 'El progreso se restauró.');
+        },
+      },
+    ]);
   };
 
   const guardarPin = () => {
@@ -298,6 +319,18 @@ export default function Padres({
             />
             <Boton texto="Cambiar" tipo="suave" style={{ paddingVertical: 10 }} onPress={guardarPin} />
           </View>
+
+          <Text style={[E.texto, { marginTop: 18, fontWeight: '700' }]}>💾 Respaldo del progreso</Text>
+          <Text style={[E.suave, { marginTop: 4 }]}>Guarda el progreso en un mensaje (WhatsApp, correo…) para restaurarlo si cambias de celular o reinstalas la app.</Text>
+          <Boton texto="Crear y compartir respaldo" tipo="suave" style={{ marginTop: 10 }} onPress={compartirRespaldo} />
+          <TextInput
+            value={codigo}
+            onChangeText={setCodigo}
+            placeholder="Pega aquí el respaldo para restaurar"
+            multiline
+            style={{ marginTop: 10, minHeight: 60, backgroundColor: C.fondo, borderRadius: 12, borderWidth: 1, borderColor: C.borde, padding: 10, fontSize: 14, color: C.texto }}
+          />
+          <Boton texto="Restaurar respaldo" tipo="suave" style={{ marginTop: 8 }} deshabilitado={!codigo.trim()} onPress={restaurar} />
 
           <Boton texto="Borrar todo el progreso" tipo="peligro" style={{ marginTop: 18 }} onPress={confirmarBorrar} />
         </Tarjeta>
