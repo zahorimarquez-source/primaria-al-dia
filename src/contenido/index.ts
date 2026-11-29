@@ -5,6 +5,7 @@ import { TEMAS_SOCIALES } from './sociales';
 import { TEMAS_INGLES } from './ingles';
 import { TEMAS_VIDA } from './vida';
 import { TEMAS_CUARTO } from './cuartoMEP';
+import { TEMAS_TERCERO } from './terceroMEP';
 import { lecturaPorId, lecturasDe, type Lectura } from './lecturas';
 import { armar, type ItemBanco } from './ayudas';
 import { EXTRAS } from './extras';
@@ -36,7 +37,7 @@ function conExtras(t: Tema): Tema {
   };
 }
 
-export const TEMAS: Tema[] = [...TEMAS_MATEMATICA, ...TEMAS_ESPANOL, ...TEMAS_CIENCIAS, ...TEMAS_SOCIALES, ...TEMAS_INGLES, ...TEMAS_VIDA, ...TEMAS_CUARTO].map(conExtras);
+export const TEMAS: Tema[] = [...TEMAS_MATEMATICA, ...TEMAS_ESPANOL, ...TEMAS_CIENCIAS, ...TEMAS_SOCIALES, ...TEMAS_INGLES, ...TEMAS_VIDA, ...TEMAS_CUARTO, ...TEMAS_TERCERO].map(conExtras);
 
 export const GRADOS = [1, 2, 3, 4, 5, 6] as const;
 

@@ -1,4 +1,5 @@
 import { LECCIONES_CUARTO } from './cuartoMEP';
+import { LECCIONES_TERCERO } from './terceroMEP';
 export interface Leccion {
   resumen: string;
   puntos: string[];
@@ -10,6 +11,7 @@ const L = (resumen: string, puntos: string[], practica: string): Leccion => ({ r
 
 export const LECCIONES: Record<string, Leccion> = {
   ...LECCIONES_CUARTO,
+  ...LECCIONES_TERCERO,
   /* ───────────── Matemática ───────────── */
   'm1-comparar': L(
     'Para saber cuál número es mayor, mira primero las decenas (la cifra de la izquierda). Si son iguales, compara las unidades.',
