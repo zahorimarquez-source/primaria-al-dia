@@ -6,7 +6,7 @@ para padres protegido con clave.
 
 ## Qué incluye
 
-- **6 materias**: Matemática, Español, Ciencias, Estudios Sociales (con Cívica), Inglés y Vida Cotidiana, de 1.º a 6.º grado. 87 temas en total, con ejes basados en los programas del MEP.
+- **6 materias**: Matemática, Español, Ciencias, Estudios Sociales (con Cívica), Inglés y Vida Cotidiana, de 1.º a 6.º grado. 112 temas en total, con ejes basados en los programas del MEP (4.º grado revisado contra el programa oficial de cada materia).
 - **Material de estudio** en cada tema: explicación corta, lo más importante y una actividad para **poner en práctica** fuera de la app.
 - **Práctica por tema** con explicación de cada respuesta. Matemática genera ejercicios nuevos cada vez.
 - **Tarea de hoy**: 7 preguntas (2 de matemática, 2 de español, 2 de una materia que rota (Ciencias, Sociales, Inglés o Vida Cotidiana) y 1 de repaso del tema más flojo). Es la misma durante todo el día.
