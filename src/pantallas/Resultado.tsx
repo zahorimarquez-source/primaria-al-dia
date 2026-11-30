@@ -69,9 +69,9 @@ export default function Resultado({
             <Text style={E.subtitulo}>Repasa lo que fallaste</Text>
             {fallos.map((f, k) => (
               <Tarjeta key={k} color={C.rojoClaro}>
-                <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto }}>{f.pregunta.enunciado}</Text>
+                <Text style={{ fontSize: 16, fontWeight: '800', color: C.texto }}>{f.pregunta.habla?.oculto ? `🎧 ${f.pregunta.habla.texto}` : f.pregunta.enunciado}</Text>
                 <Text style={[E.texto, { marginTop: 6 }]}>
-                  Tu respuesta: <Text style={{ color: C.rojo, fontWeight: '800' }}>{f.pregunta.opciones[f.elegida]}</Text>
+                  Tu respuesta: <Text style={{ color: C.rojo, fontWeight: '800' }}>{f.texto ?? f.pregunta.opciones[f.elegida]}</Text>
                 </Text>
                 <Text style={E.texto}>
                   Correcta: <Text style={{ color: C.verde, fontWeight: '800' }}>{f.pregunta.opciones[f.pregunta.correcta]}</Text>

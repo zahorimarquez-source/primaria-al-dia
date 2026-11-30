@@ -40,3 +40,18 @@ export function detener(): void {
     // nada
   }
 }
+
+/** Lee un texto en inglés (o español) con la voz del teléfono; `lento` sirve para oír cada sonido. */
+export function leerIdioma(texto: string, idioma: 'en' | 'es' = 'en', lento = false): void {
+  try {
+    Speech.stop();
+    Speech.speak(texto, { language: idioma === 'en' ? 'en-US' : 'es-419', rate: lento ? 0.45 : idioma === 'en' ? 0.8 : 0.9, pitch: 1.0 });
+  } catch {
+    // Si el teléfono no tiene voz instalada, la app sigue funcionando.
+  }
+}
+
+/** ¿Es una pregunta de inglés escrita solo en inglés? (para leerla con voz en inglés). */
+export function esPreguntaEnIngles(temaId: string, enunciado: string): boolean {
+  return /^i\d/.test(temaId) && !/[¿áéíóúñ«]/i.test(enunciado);
+}

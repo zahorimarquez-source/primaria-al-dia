@@ -2,6 +2,8 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Barra, Boton, C, Pantalla, Progreso, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos, resumenPorTema } from '../almacen';
+import { Pressable } from 'react-native';
+import { leerIdioma } from '../voz';
 import { NOMBRE_MATERIA, leccionDe, type Tema } from '../contenido';
 
 /** Material de estudio de un tema: se lee primero y después se practica. */
@@ -46,6 +48,27 @@ export default function TemaPantalla({ datos, tema, onAtras, onPracticar }: { da
             <Text style={E.texto}>{tema.descripcion}</Text>
           </Tarjeta>
         )}
+
+        {tema.vocab?.length ? (
+          <Tarjeta>
+            <Text style={E.subtitulo}>🔊 Toca una palabra para oírla</Text>
+            {tema.vocab.map((w, k) => (
+              <Pressable
+                key={k}
+                onPress={() => leerIdioma(w.en, 'en')}
+                accessibilityLabel={`Escuchar ${w.en}`}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: k === tema.vocab!.length - 1 ? 0 : 1, borderBottomColor: C.borde, opacity: pressed ? 0.6 : 1 })}
+              >
+                <Text style={{ fontSize: 26, width: 40, textAlign: 'center' }}>{w.emoji ?? '🔤'}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 19, fontWeight: '800', color: C.texto }}>{w.en}</Text>
+                  <Text style={{ fontSize: 15, color: C.azul }}>{w.es}</Text>
+                </View>
+                <Text style={{ fontSize: 22 }}>🔊</Text>
+              </Pressable>
+            ))}
+          </Tarjeta>
+        ) : null}
 
         {r ? (
           <Tarjeta>
