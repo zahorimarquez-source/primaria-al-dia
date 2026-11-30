@@ -174,7 +174,7 @@ export const EXTRAS_SOCIALES: Record<string, ItemBanco[]> = {
     i('¿Cuál es un símbolo patrio?', 'El Himno Nacional', ['El teléfono', 'El semáforo', 'El calendario'], 'La bandera, el escudo y el himno son símbolos patrios.'),
     i("¿En qué año se independizó Centroamérica de España?", "1821", ["1948", "1502"], "La independencia fue en 1821."),
     i("¿Qué día se celebra la Independencia de Costa Rica?", "15 de setiembre", ["25 de julio", "1 de diciembre"], "Es el 15 de setiembre."),
-    i("¿Cómo se enteró Costa Rica de la independencia?", "Por un correo desde Guatemala", ["Por la televisión", "Por un teléfono"], "Llegó por correo un mes después."),
+    i("¿Cómo se enteró Costa Rica de la independencia?", "Por una carta que llegó desde Nicaragua", ["Por la televisión", "Por un teléfono"], "La noticia llegó por correo desde León, Nicaragua, casi un mes después, el 13 de octubre de 1821."),
     i("¿Qué simboliza el himno nacional?", "El amor a la patria", ["Una fiesta de cumpleaños", "Un deporte"], "El himno es símbolo patrio."),
     i("¿Qué colores tiene la bandera de Costa Rica?", "Azul, blanco y rojo", ["Verde, amarillo y azul", "Rojo y negro"], "Son azul, blanco y rojo."),
     i("¿Cuál es la flor nacional?", "La guaria morada", ["La rosa roja", "El girasol"], "La guaria morada es la flor nacional."),
