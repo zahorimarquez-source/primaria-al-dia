@@ -1,6 +1,7 @@
 import { LECCIONES_CUARTO } from './cuartoMEP';
 import { LECCIONES_TERCERO } from './terceroMEP';
 import { LECCIONES_PRIMERO } from './primeroMEP';
+import { LECCIONES_SEGUNDO } from './segundoMEP';
 export interface Leccion {
   resumen: string;
   puntos: string[];
@@ -14,6 +15,7 @@ export const LECCIONES: Record<string, Leccion> = {
   ...LECCIONES_CUARTO,
   ...LECCIONES_TERCERO,
   ...LECCIONES_PRIMERO,
+  ...LECCIONES_SEGUNDO,
   /* ───────────── Matemática ───────────── */
   'm1-comparar': L(
     'Para saber cuál número es mayor, mira primero las decenas (la cifra de la izquierda). Si son iguales, compara las unidades.',
