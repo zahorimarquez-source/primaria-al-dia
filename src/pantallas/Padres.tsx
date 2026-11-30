@@ -243,6 +243,20 @@ export default function Padres({
         </Tarjeta>
 
         <Tarjeta>
+          <Text style={E.subtitulo}>🗺️ Camino de niveles</Text>
+          <Text style={[E.suave, { marginTop: 4 }]}>
+            Cada nivel se abre al pasar el anterior con 70% de aciertos. Si prefieres que todos los niveles estén abiertos, activa el camino libre.
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+            {[false, true].map((v) => (
+              <Pressable key={String(v)} onPress={() => onCambiar({ caminoLibre: v })} style={{ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: datos.caminoLibre === v ? C.azul : C.azulClaro }}>
+                <Text style={{ fontWeight: '800', color: datos.caminoLibre === v ? '#fff' : C.azul }}>{v ? 'Libre (todo abierto)' : 'Con niveles que se abren'}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </Tarjeta>
+
+        <Tarjeta>
           <Text style={E.subtitulo}>🎯 Meta semanal</Text>
           <Text style={[E.suave, { marginTop: 4 }]}>¿Cuántos días a la semana debe practicar {elEstudiante(datos.genero)}?</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>

@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Boton, C, Insignia, Pantalla, Progreso, Tarjeta, estilosComunes as E, nombreGrado } from '../ui';
 import { Datos, estrellas, racha } from '../almacen';
-import { EMOJI_MATERIA, MATERIAS, NOMBRE_MATERIA, type Materia } from '../contenido';
+import { EMOJI_MATERIA, MATERIAS, NOMBRE_MATERIA, temaPorId, type Materia, type Tema } from '../contenido';
 import Chispa, { frasesDelDia } from '../Chispa';
 import { NOMBRE_NIVEL, mostrarFecha, type Ajustes } from '../dificultad';
 import { diasDeLaSemana, insigniasNuevas } from '../logros';
@@ -17,6 +17,7 @@ interface Props {
   onErrores: () => void;
   onMateria: (m: Materia) => void;
   onBuscar: () => void;
+  onTema: (t: Tema) => void;
   onLecturas: () => void;
   onExamenes: () => void;
   onLogros: () => void;
@@ -41,7 +42,7 @@ function textoExamenes(a: Ajustes): string | null {
   return `Faltan ${e.diasFaltan} ${e.diasFaltan === 1 ? 'día' : 'días'} para la semana de exámenes${e.inicio ? ` (${mostrarFecha(e.inicio)})` : ''}.`;
 }
 
-export default function Inicio({ datos, tareaHecha, ajustes, onTarea, nErrores, onErrores, onMateria, onBuscar, onLecturas, onExamenes, onLogros, onVistas, onPadres }: Props) {
+export default function Inicio({ datos, tareaHecha, ajustes, onTarea, nErrores, onErrores, onMateria, onBuscar, onTema, onLecturas, onExamenes, onLogros, onVistas, onPadres }: Props) {
   const r = racha(datos);
   const nuevas = insigniasNuevas(datos);
   const diasSemana = diasDeLaSemana(datos, fechaClave());
@@ -124,6 +125,19 @@ export default function Inicio({ datos, tareaHecha, ajustes, onTarea, nErrores, 
               <Text style={E.suave}>Escribe el tema y practica sobre él</Text>
             </View>
           </Tarjeta>
+
+          {datos.fijados
+            .map((id) => temaPorId(id))
+            .filter((t): t is Tema => !!t && t.grado === datos.grado)
+            .map((t) => (
+              <Tarjeta key={t.id} onPress={() => onTema(t)} color={C.amarilloClaro} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderColor: C.amarillo }}>
+                <Text style={{ fontSize: 30 }}>{t.emoji}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: '#9A6B00' }}>📌 LO QUE VEO EN LA ESCUELA</Text>
+                  <Text style={E.subtitulo}>{t.nombre}</Text>
+                </View>
+              </Tarjeta>
+            ))}
 
           <Tarjeta onPress={onLogros} style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

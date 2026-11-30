@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BackHandler, Image, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { alternarFijado } from './src/camino';
 import { Datos, Sesion, cargar, datosVacios, guardar, registrarErrores, temaMasDebil } from './src/almacen';
 import {
   NOMBRE_MATERIA,
@@ -11,6 +12,7 @@ import {
   semillaExamen,
   tareaDelDia,
   temaPorId,
+  temasDe,
   type Lectura,
   type Materia,
   type Pregunta,
@@ -174,6 +176,7 @@ export default function App() {
         onErrores={repasarErrores}
         onMateria={(m) => ir({ n: 'materia', materia: m })}
         onBuscar={() => ir({ n: 'buscar' })}
+        onTema={(t) => ir({ n: 'tema', tema: t })}
         onLecturas={() => ir({ n: 'lecturas' })}
         onExamenes={() => ir({ n: 'examenes' })}
         onLogros={() => ir({ n: 'logros' })}
@@ -182,9 +185,9 @@ export default function App() {
       />
     );
   } else if (ruta.n === 'materia') {
-    pantalla = <MateriaPantalla datos={datos} materia={ruta.materia} fecha={hoy} onAtras={volver} onTema={(t) => ir({ n: 'tema', tema: t })} />;
+    pantalla = <MateriaPantalla datos={datos} materia={ruta.materia} onAtras={volver} onTema={(t) => ir({ n: 'tema', tema: t })} onBuscar={() => ir({ n: 'buscar' })} />;
   } else if (ruta.n === 'tema') {
-    pantalla = <TemaPantalla datos={datos} tema={ruta.tema} onAtras={volver} onPracticar={() => practicarTema(ruta.tema)} />;
+    pantalla = <TemaPantalla datos={datos} tema={ruta.tema} onAtras={volver} onPracticar={() => practicarTema(ruta.tema)} onFijar={() => actualizar((d) => alternarFijado(d, ruta.tema, temasDe(ruta.tema.grado, ruta.tema.materia)))} />;
   } else if (ruta.n === 'buscar') {
     pantalla = (
       <Buscar
