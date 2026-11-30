@@ -49,6 +49,10 @@ export interface Datos {
   errores: Pregunta[];
   /** Accesorio que lleva puesto Chispa (null = ninguno). */
   accesorio: string | null;
+  /** Temas que está viendo en la escuela (uno por materia y grado); siempre quedan abiertos en el camino. */
+  fijados: string[];
+  /** El padre abrió todos los niveles del camino. */
+  caminoLibre: boolean;
 }
 
 export const PIN_INICIAL = '11111';
@@ -69,6 +73,8 @@ export const datosVacios = (): Datos => ({
   metaSemanal: 5,
   errores: [],
   accesorio: null,
+  fijados: [],
+  caminoLibre: false,
 });
 
 export async function cargar(): Promise<Datos> {

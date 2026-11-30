@@ -1,5 +1,6 @@
 import { TEMAS, GRADOS, MATERIAS, LECTURAS, LECCIONES, generarPreguntas, generarExamen, temaDelDia, lecturaDelDia, semillaExamen, preguntasDeLectura, tareaDelDia, buscarTemas, temasDe, PREGUNTAS_POR_PRACTICA, PREGUNTAS_TAREA, PREGUNTAS_EXAMEN, PREGUNTAS_EXAMEN_GENERAL } from '../src/contenido';
 import { conNivel, crearRng } from '../src/util';
+import { alternarFijado, armarCamino } from '../src/camino';
 import { ajustes, estadoExamenes, leerFecha, nivelAutomatico } from '../src/dificultad';
 import { datosVacios, registrarErrores, MAX_ERRORES } from '../src/almacen';
 import { bienvenida, campeon, tranquilo } from '../src/genero';
@@ -282,6 +283,58 @@ if (!tranquilo('nina').startsWith('Tranquila') || !tranquilo('nino').startsWith(
   if (e.length !== 2 || e.some((x) => x.enunciado === ps[0].enunciado)) falla('errores: acertar debe quitar la pregunta');
   const muchos = Array.from({ length: MAX_ERRORES + 10 }, (_, k) => ({ acerto: false, pregunta: { ...ps[0], enunciado: `p${k}` } }));
   if (registrarErrores([], muchos).length !== MAX_ERRORES) falla('errores: tope máximo');
+}
+
+// 12) Camino de niveles: se abre un nivel al pasar el anterior
+{
+  const temas = temasDe(1, 'matematica');
+  const base = datosVacios();
+  let c = armarCamino(base, temas);
+  if (c[0].estado !== 'abierto' || !c[0].actual || c.slice(1).some((n) => n.estado !== 'bloqueado')) falla('camino: al inicio solo el primer nivel está abierto');
+  const ses = (temaId: string, aciertos: number, total: number, tipo: 'practica' | 'tarea' = 'practica') => ({ fecha: '2026-01-01', hora: 1, temaId, aciertos, total, tipo });
+  c = armarCamino({ ...base, sesiones: [ses(temas[0].id, 8, 8)] }, temas);
+  if (c[0].estado !== 'completo' || c[0].estrellas !== 3 || c[1].estado !== 'abierto' || !c[1].actual || c[2].estado !== 'bloqueado') falla('camino: pasar el nivel 1 abre el 2');
+  c = armarCamino({ ...base, sesiones: [ses(temas[0].id, 3, 8)] }, temas);
+  if (c[0].estado !== 'abierto' || c[1].estado !== 'bloqueado') falla('camino: con 38% no se pasa el nivel');
+  c = armarCamino({ ...base, sesiones: [ses(temas[0].id, 6, 8)] }, temas);
+  if (c[0].estrellas !== 1) falla('camino: 75% da una estrella');
+  c = armarCamino({ ...base, sesiones: [ses(temas[0].id, 2, 2, 'tarea')] }, temas);
+  if (c[0].estado === 'completo') falla('camino: una tarea corta no pasa el nivel');
+  c = armarCamino({ ...base, caminoLibre: true }, temas);
+  if (c.some((n) => n.estado === 'bloqueado')) falla('camino libre: todo debe estar abierto');
+  c = armarCamino({ ...base, fijados: [temas[3].id] }, temas);
+  if (c[3].estado !== 'abierto' || c[2].estado !== 'bloqueado') falla('camino: el tema que ve en la escuela queda abierto');
+  c = armarCamino({ ...base, sesiones: [ses(temas[4].id, 1, 8)] }, temas);
+  if (c[4].estado !== 'abierto') falla('camino: un tema empezado queda abierto');
+  let d = alternarFijado(base, temas[1], temas);
+  d = alternarFijado(d, temas[2], temas);
+  if (d.fijados.length !== 1 || d.fijados[0] !== temas[2].id) falla('fijar: solo un tema por materia');
+  d = alternarFijado(d, temas[2], temas);
+  if (d.fijados.length !== 0) falla('fijar: volver a tocar lo quita');
+  // Todas las materias de todos los grados tienen camino
+  for (const g of GRADOS) for (const m of MATERIAS) if (armarCamino(base, temasDe(g, m)).length === 0) falla(`camino vacío: ${g} ${m}`);
+}
+
+// 13) Preguntas de ordenar y de escuchar (inglés)
+{
+  for (const t of TEMAS.filter((x) => x.materia === 'ingles')) {
+    for (const nivel of [1, 2, 3] as const) {
+      const rng = crearRng(77);
+      for (let i = 0; i < 100; i++) {
+        const p = conNivel(nivel, () => t.crear(rng));
+        if (p.tipo === 'ordenar') {
+          const correcta = p.opciones[p.correcta];
+          const pool = [...(p.fichas ?? [])];
+          for (const w of correcta.split(' ')) {
+            const k = pool.indexOf(w);
+            if (k < 0) { falla(`${t.id}: falta la ficha «${w}» para armar «${correcta}»`); break; }
+            pool.splice(k, 1);
+          }
+        }
+        if (p.habla?.oculto && !p.habla.texto) falla(`${t.id}: audio vacío`);
+      }
+    }
+  }
 }
 
 console.log(`${TEMAS.length} temas probados.`);

@@ -4,10 +4,11 @@ import { Barra, Boton, C, Pantalla, Progreso, Tarjeta, estilosComunes as E, nomb
 import { Datos, resumenPorTema } from '../almacen';
 import { Pressable } from 'react-native';
 import { leerIdioma } from '../voz';
+import { esFijado } from '../camino';
 import { NOMBRE_MATERIA, leccionDe, type Tema } from '../contenido';
 
 /** Material de estudio de un tema: se lee primero y después se practica. */
-export default function TemaPantalla({ datos, tema, onAtras, onPracticar }: { datos: Datos; tema: Tema; onAtras: () => void; onPracticar: () => void }) {
+export default function TemaPantalla({ datos, tema, onAtras, onPracticar, onFijar }: { datos: Datos; tema: Tema; onAtras: () => void; onPracticar: () => void; onFijar: () => void }) {
   const l = leccionDe(tema.id);
   const r = resumenPorTema(datos).find((x) => x.temaId === tema.id);
   return (
@@ -82,6 +83,7 @@ export default function TemaPantalla({ datos, tema, onAtras, onPracticar }: { da
         ) : null}
 
         <Boton texto="✏️ Practicar este tema" onPress={onPracticar} />
+        <Boton texto={esFijado(datos, tema.id) ? '📌 Ya lo veo en la escuela (quitar)' : '📌 Estoy viendo esto en la escuela'} tipo="suave" onPress={onFijar} />
       </ScrollView>
     </Pantalla>
   );
