@@ -9,6 +9,17 @@ export interface PreguntaBase {
   opciones: string[];
   correcta: number;
   explicacion: string;
+  /** 'ordenar': el niño arma una oración tocando fichas (las opciones guardan la oración correcta y algunas incorrectas). */
+  tipo?: 'ordenar';
+  fichas?: string[];
+  /** Texto que se lee en voz alta (en inglés o español). Si `oculto`, el niño debe escucharlo para responder. */
+  habla?: { texto: string; idioma: 'en' | 'es'; oculto?: boolean };
+}
+
+export interface Palabra {
+  en: string;
+  es: string;
+  emoji?: string;
 }
 
 export interface Pregunta extends PreguntaBase {
@@ -25,6 +36,8 @@ export interface Tema {
   /** Palabras que el niño podría escribir en el buscador. */
   palabras: string[];
   crear: (rng: Rng) => PreguntaBase;
+  /** Vocabulario del tema (se muestra con botón para escuchar la pronunciación). */
+  vocab?: Palabra[];
 }
 
 export const NOMBRE_MATERIA: Record<Materia, string> = {
