@@ -83,7 +83,7 @@ const pasado4 = banco([
   item('What is the past of "eat"?', 'ate', ['eated', 'eaten', 'eats'], 'Eat es irregular: ate.'),
   item('Complete: "She ___ to the park last Sunday."', 'went', ['go', 'goes', 'going'], 'Last Sunday indica pasado: went.'),
   item('What is the past of "see"?', 'saw', ['seed', 'seen', 'sees'], 'See es irregular: saw.'),
-  item('"Did you finish your homework?" Short answer:', 'Yes, I did.', ['Yes, I do.', 'Yes, I finished do.', 'Yes, I am.'], 'Respondemos con did.'),
+  item('"Did you finish your homework?" Short answer:', 'Yes, I did.', ['Yes, I do.', 'Yes, I will.', 'Yes, I am.'], 'Respondemos con did.'),
 ]);
 
 const ambiente5 = banco([
